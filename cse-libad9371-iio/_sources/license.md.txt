@@ -1,0 +1,20 @@
+# License
+
+The library, the command line tool and the Python package are under the licence of the MATLAB *AD937x Filter
+Wizard* they are a port of. It is a BSD-style licence from Analog Devices with two conditions of its own: it does
+not cover patent rights of others, and the software and the filter designs it produces must be used with an
+Analog Devices component.
+
+```{literalinclude} ../../LICENSE
+:language: text
+```
+
+In source files it is named by the tag `SPDX-License-Identifier: LicenseRef-ADI-BSD`. It is not one of the
+licences of the SPDX list, which is why the tag is a reference to this text.
+
+The text travels with the software: `cmake --install` puts `LICENSE` and `THIRD-PARTY-NOTICES.md` under
+`share/licenses/ad9371_pg`, and a Python wheel carries both in its metadata.
+
+```{include} ../../THIRD-PARTY-NOTICES.md
+:heading-offset: 1
+```

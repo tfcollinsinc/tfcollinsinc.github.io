@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="libad9371-iio is a C library and command line tool that generates configuration profiles for the AD9371 and AD9375 transceivers. It is a port of the MATLAB AD937x Filter Wizard: given the Tx, Rx, observation and sniffer sample rates and bandwidths it solves the clocking and filter datapath, designs the programmable FIR filters, designs the delta-sigma ADC settings and writes the profile text file." name="description" />
+
+    <title>AD9371 Profile Generator &#8212; libad9371-iio v0.1.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Build and Install" href="build_and_install.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libad9371-iio">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="#">
+          <div>libad9371-iio</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">AD9371 Profile Generator</a></li>
+<li><a class="reference internal" href="#documentation-contents">Documentation Contents</a></li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="logo" href="#">
+      <img class="only-light" src="_static/logos/libad9371-iio.svg"/>
+      <img class="only-dark" src="_static/logos/libad9371-iio_w.svg"/>
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">Table of Contents</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="build_and_install.html">Build and Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Tool</a></li>
+<li class="toctree-l1"><a class="reference internal" href="formats.html">The Two Output Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="c_ref.html">C Reference API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python.html">Python Bindings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wizard.html">Wizard Behaviours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="ad9371-profile-generator">
+<h1>AD9371 Profile Generator<a class="headerlink" href="#ad9371-profile-generator" title="Link to this heading"></a></h1>
+<a class="only-light reference internal image-reference" href="_images/libad9371-iio.svg"><img alt="libad9371-iio" class="only-light" src="_images/libad9371-iio.svg" style="width: 440px;" />
+</a>
+<a class="only-dark reference internal image-reference" href="_images/libad9371-iio_w.svg"><img alt="libad9371-iio" class="only-dark" src="_images/libad9371-iio_w.svg" style="width: 440px;" />
+</a>
+<p><strong>libad9371-iio</strong> is a C library and command line tool that generates configuration profiles for the AD9371 and
+AD9375 transceivers. It is a port of the MATLAB <em>AD937x Filter Wizard</em>: given the Tx, Rx, observation and sniffer
+sample rates and bandwidths it solves the clocking and filter datapath, designs the programmable FIR filters,
+designs the delta-sigma ADC settings and writes the profile text file.</p>
+<p>The library is plain C99 with no external dependencies.</p>
+<p>Two things set it apart from the wizard:</p>
+<ul class="simple">
+<li><p>It writes, by default, the file the Linux <code class="docutils literal notranslate"><span class="pre">ad9371</span></code> driver loads. The wizard’s own file is not loadable by that
+driver; <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">matlab</span></code> writes it all the same, byte for byte. See <a class="reference internal" href="formats.html"><span class="std std-doc">the two output formats</span></a>.</p></li>
+<li><p>It can check a profile against the system it is meant for before writing it, and say why it does not fit. See
+<a class="reference internal" href="cli.html"><span class="std std-doc">the command line tool</span></a>.</p></li>
+</ul>
+<div class="admonition caution">
+<p class="admonition-title">Caution</p>
+<p>The port was written without access to a licensed MATLAB. Its output equals MATLAB’s, byte for byte, for the seven
+configurations for which MATLAB-made files already existed; what lies outside them has not been compared with
+MATLAB yet. <a class="reference internal" href="testing.html"><span class="std std-doc">Testing</span></a> says exactly what is covered and what is not.</p>
+</div>
+</section>
+<section id="documentation-contents">
+<h1>Documentation Contents<a class="headerlink" href="#documentation-contents" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="build_and_install.html">Build and Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Tool</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#input-configuration">Input configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#checking-a-profile-against-the-target-system">Checking a profile against the target system</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="formats.html">The Two Output Formats</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="formats.html#device-clocks-that-are-not-a-whole-number-of-khz">Device clocks that are not a whole number of kHz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="formats.html#what-refused-protects-against">What “refused” protects against</a></li>
+<li class="toctree-l2"><a class="reference internal" href="formats.html#how-the-driver-format-is-kept-honest">How the driver format is kept honest</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="c_ref.html">C Reference API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#conventions">Conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#configuration">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#generating-and-writing-a-profile">Generating and writing a profile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#checking-a-profile-against-a-target-system">Checking a profile against a target system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#reading-a-profile-the-way-the-driver-does">Reading a profile the way the driver does</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#the-stages-behind-ad9371-generate">The stages behind <code class="docutils literal notranslate"><span class="pre">ad9371_generate</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#json-helpers">JSON helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="c_ref.html#numeric-helpers">Numeric helpers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="python.html">Python Bindings</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="python.html#installing">Installing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python.html#example">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python.html#how-it-maps-to-the-c-library">How it maps to the C library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python.html#using-a-library-you-built">Using a library you built</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python.html#reference">Reference</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="wizard.html">Wizard Behaviours</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="wizard.html#behaviours-reproduced-on-purpose">Behaviours reproduced on purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wizard.html#where-the-port-differs">Where the port differs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wizard.html#filter-design">Filter design</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#what-the-output-is-compared-with">What the output is compared with</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#regression-tests-ctest">Regression tests (<code class="docutils literal notranslate"><span class="pre">ctest</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#hardware-tests-tests-hardware">Hardware tests (<code class="docutils literal notranslate"><span class="pre">tests/hardware</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#python-package-python-tests">Python package (<code class="docutils literal notranslate"><span class="pre">python/tests</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="license.html#third-party-material">Third-party material</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <div></div>
+    <a href="build_and_install.html" title="Next document (Alt+Shift+RightArrow)" class="next">Build and Install</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, Analog Devices, Inc.
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

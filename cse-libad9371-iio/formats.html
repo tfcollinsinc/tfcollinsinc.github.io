@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The MATLAB wizard writes a profile file that the Linux ad9371 driver does not load. The driver’s parser refuses any line it does not know, and the wizard writes two things it does not know: &lt;clkPllRefClkDiv=...&gt; and an &lt;AD9528config&gt; block. The wizard also prints numbers that are not whole through C’s %d, which MATLAB turns into exponent notation (&lt;clkPllVcoDiv=1.500000e+00&gt;); the driver reads that line without complaint and takes nothing from it, so the divider keeps the value of the profile loaded before." name="description" />
+
+    <title>The Two Output Formats &#8212; libad9371-iio v0.1.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Example" href="examples.html" />
+    <link rel="prev" title="Command Line Tool" href="cli.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libad9371-iio">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="index.html">
+          <div>libad9371-iio</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">The Two Output Formats</a><ul>
+<li><a class="reference internal" href="#device-clocks-that-are-not-a-whole-number-of-khz">Device clocks that are not a whole number of kHz</a></li>
+<li><a class="reference internal" href="#what-refused-protects-against">What “refused” protects against</a></li>
+<li><a class="reference internal" href="#how-the-driver-format-is-kept-honest">How the driver format is kept honest</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="logo" href="index.html">
+      <img class="only-light" src="_static/logos/libad9371-iio.svg"/>
+      <img class="only-dark" src="_static/logos/libad9371-iio_w.svg"/>
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">Table of Contents</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build_and_install.html">Build and Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Tool</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">The Two Output Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="c_ref.html">C Reference API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python.html">Python Bindings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wizard.html">Wizard Behaviours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="the-two-output-formats">
+<h1>The Two Output Formats<a class="headerlink" href="#the-two-output-formats" title="Link to this heading"></a></h1>
+<p>The MATLAB wizard writes a profile file that the Linux <code class="docutils literal notranslate"><span class="pre">ad9371</span></code> driver does not load. The driver’s parser refuses
+any line it does not know, and the wizard writes two things it does not know: <code class="docutils literal notranslate"><span class="pre">&lt;clkPllRefClkDiv=...&gt;</span></code> and an
+<code class="docutils literal notranslate"><span class="pre">&lt;AD9528config&gt;</span></code> block. The wizard also prints numbers that are not whole through C’s <code class="docutils literal notranslate"><span class="pre">%d</span></code>, which MATLAB turns into
+exponent notation (<code class="docutils literal notranslate"><span class="pre">&lt;clkPllVcoDiv=1.500000e+00&gt;</span></code>); the driver reads that line without complaint and takes nothing
+from it, so the divider keeps the value of the profile loaded before.</p>
+<p>The tool therefore writes two formats.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Driver format (default)</p></th>
+<th class="head"><p>MATLAB format (<code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">matlab</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Purpose</p></td>
+<td><p>what the Linux driver’s <code class="docutils literal notranslate"><span class="pre">profile_config</span></code> attribute takes</p></td>
+<td><p>the wizard’s file, byte for byte</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">clkPllRefClkDiv</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;AD9528config&gt;</span></code></p></td>
+<td><p>left out</p></td>
+<td><p>written</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">clkPllVcoDiv</span></code>, <code class="docutils literal notranslate"><span class="pre">dacDiv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.5</span></code>, <code class="docutils literal notranslate"><span class="pre">2.5</span></code>, <code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.500000e+00</span></code>, <code class="docutils literal notranslate"> <span class="pre">2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deviceClock_kHz</span></code></p></td>
+<td><p>the clock, when it is a whole number of kHz; otherwise refused (exit status 4)</p></td>
+<td><p>rounded to the nearest kHz</p></td>
+</tr>
+<tr class="row-even"><td><p>Values that are not whole numbers of kHz or Hz</p></td>
+<td><p>refused (exit status 4)</p></td>
+<td><p>printed in exponent notation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rx filters with other than 24, 48 or 72 taps; a Tx filter gain other than 0 or 6 dB</p></td>
+<td><p>refused (exit status 4)</p></td>
+<td><p>written, or the wizard’s own error</p></td>
+</tr>
+<tr class="row-even"><td><p>An Rx, observation or sniffer filter with more taps than 24 × filter decimation × RHB1 decimation</p></td>
+<td><p>refused (exit status 4)</p></td>
+<td><p>written</p></td>
+</tr>
+<tr class="row-odd"><td><p>Longer than 8191 bytes</p></td>
+<td><p>refused (exit status 4)</p></td>
+<td><p>written</p></td>
+</tr>
+<tr class="row-even"><td><p>ADC response files</p></td>
+<td><p>with <code class="docutils literal notranslate"><span class="pre">--stf</span></code></p></td>
+<td><p>written unless <code class="docutils literal notranslate"><span class="pre">--no-stf</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="device-clocks-that-are-not-a-whole-number-of-khz">
+<h2>Device clocks that are not a whole number of kHz<a class="headerlink" href="#device-clocks-that-are-not-a-whole-number-of-khz" title="Link to this heading"></a></h2>
+<p>The profile file holds the device clock in whole kHz, and two readers need the true figure.</p>
+<ul class="simple">
+<li><p>The driver asks the clock chip for <code class="docutils literal notranslate"><span class="pre">deviceClock_kHz</span> <span class="pre">×</span> <span class="pre">1000</span></code> Hz and compares what it gets, cut to whole kHz, with
+the number in the profile. For 68.2666… MHz the wizard writes 68267 (rounded); the clock chip supplies
+68266666 Hz, which cuts to 68266, and the driver refuses the profile.</p></li>
+<li><p>The API sets the device’s clock PLL from the same number. With 68266 the driver accepts the profile, and the PLL
+is set for a reference of 68.266 MHz while it is given 68.2666… MHz: the device runs 9.8 parts per million
+away from the FPGA’s clocks.</p></li>
+</ul>
+<p>So neither figure is right, and the driver format refuses such a clock. The second point was seen on the lab’s
+ADRV9371 before the refusal was added: with 68266 and with 72282 (72.2823… MHz) the profile loaded, the links
+came up and the loopback was bit-exact over 8192 samples, but the API logged “CLKPLL fractional word is non zero”
+and the driver a deframer status with its interrupt bit set. Every other loaded profile logged neither.</p>
+<p>Choose another entry of the device clock list (<code class="docutils literal notranslate"><span class="pre">clock.devClkIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">clock.refClkDiv</span></code>). The wizard’s shipped sample
+profile has such a clock (68.2667 MHz): it can be written in the MATLAB format only.</p>
+</section>
+<section id="what-refused-protects-against">
+<h2>What “refused” protects against<a class="headerlink" href="#what-refused-protects-against" title="Link to this heading"></a></h2>
+<p>The driver format is refused rather than written wrong. Each of the refusals is something the device or the driver
+cannot take:</p>
+<ul class="simple">
+<li><p>The device’s Rx filters have 24, 48 or 72 taps. The wizard can be made to produce 47 or 71 (a forced tap count on
+a path that does not decimate).</p></li>
+<li><p>The device computes 24 filter taps per output sample at the rate ahead of RHB1, so a filter can have at most
+24 × filter decimation × RHB1 decimation taps. The wizard’s own choice of tap count respects that; a forced tap
+count can exceed it. Neither the driver nor the API objects, and the path then delivers constant samples: on the
+lab’s ADRV9371 a forced 72-tap Rx filter at filter decimation 2 with RHB1 off loaded without complaint and gave
+a dead Rx output. The limit is inferred from that one observation; the wizard’s own choice of tap count never
+exceeds it, and every other profile the board loaded was within it.</p></li>
+<li><p>The device’s Tx filter gain is 0 or 6 dB. For one class of settings the wizard arrives at −6 dB, which its own
+writer cannot express either (see <a class="reference internal" href="wizard.html"><span class="std std-doc">wizard behaviours</span></a>).</p></li>
+<li><p>The driver reads whole numbers. A sample rate that is not a whole number of kHz cannot be given to it.</p></li>
+<li><p>The driver’s <code class="docutils literal notranslate"><span class="pre">profile_config</span></code> attribute takes less than 8192 bytes.</p></li>
+</ul>
+</section>
+<section id="how-the-driver-format-is-kept-honest">
+<h2>How the driver format is kept honest<a class="headerlink" href="#how-the-driver-format-is-kept-honest" title="Link to this heading"></a></h2>
+<p>Every driver-format text passes two checks inside the library before it is handed out: a model of the driver’s
+parser (<code class="docutils literal notranslate"><span class="pre">ad9371_profile_parse</span></code>), written from the parser’s behaviour, and a completeness check
+(<code class="docutils literal notranslate"><span class="pre">ad9371_profile_driver_check</span></code>): every setting present, the tap counts and gains ones the device has. The regression
+tests hold the parser model against a list of single changes to a known-good profile (what loads, what loads
+incompletely, what is refused), and the output for six settings against the six example profiles Analog Devices
+publishes for the driver, byte for byte. <a class="reference internal" href="testing.html"><span class="std std-doc">Testing</span></a> describes what a real board did with the output.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="cli.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Command Line Tool</a>
+    <a href="examples.html" title="Next document (Alt+Shift+RightArrow)" class="next">Example</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, Analog Devices, Inc.
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

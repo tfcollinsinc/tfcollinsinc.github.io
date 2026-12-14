@@ -1,0 +1,41 @@
+# Build and Install
+
+The library and the tool need a C99 compiler and CMake 3.15 or later; nothing else.
+
+```sh
+git submodule update --init          # the MATLAB wizard; only some tests read it
+cmake -S c -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build
+cmake --install build --prefix /usr/local
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `BUILD_SHARED_LIBS` | `OFF` | build `ad9371_pg` as a shared library (`.so`, `.dylib`, `.dll`) instead of a static one |
+| `AD9371_BUILD_TESTS` | `ON` | build the regression tests |
+| `AD9371_BUILD_CLI` | `ON` | build `ad9371_pg_cli` |
+| `AD9371_WERROR` | `OFF` | treat compiler warnings as errors (GCC and Clang) |
+| `AD9371_BUILD_DOCS` | `OFF` | build this documentation (needs Doxygen and the packages of `docs/requirements.txt`) |
+| `AD9371_LICENSE_DIR` | `..` | where `LICENSE` and `THIRD-PARTY-NOTICES.md` are, for the install step |
+| `AD9371_WIZARD_DIR` | `../ad937x-filter-wizard` | the MATLAB wizard checkout, for the tests that compare with its shipped sample |
+
+Without the submodule everything still builds; the tests that need the wizard's sample files are not registered.
+
+The install step puts the library, the headers (`ad9371_pg/*.h`), the tool, a CMake package and the
+[licence](license.md) (`share/licenses/ad9371_pg`) in place:
+
+```cmake
+find_package(ad9371_pg 0.1 REQUIRED)
+target_link_libraries(my_program PRIVATE ad9371_pg::ad9371_pg)
+```
+
+As a shared library `ad9371_pg` carries its version (`libad9371_pg.so.0.1.0`, with the usual links). Memory the
+library hands out (the text of `ad9371_format_profile`) can be released with `ad9371_free`, which matters on Windows
+when the program and the DLL use different C runtimes.
+
+The Python package is built and installed with `pip install .` from the top of the checkout; see
+[Python Bindings](python.md).
+
+The sources are compiled with `-ffp-contract=off`. The wizard decides several things by exact floating-point
+equality, and the port must compute the same values to decide the same way.

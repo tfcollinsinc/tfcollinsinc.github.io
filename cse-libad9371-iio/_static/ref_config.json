@@ -1,0 +1,6 @@
+{
+ "Tx":  { "input_rate_MHz": 122.88, "synthesis_RFBW_MHz": 100, "prim_sgl_RFBW_MHz": 40 },
+ "Rx":  { "output_rate_MHz": 61.44, "RFBW_MHz": 50 },
+ "ORx": { "output_rate_MHz": 122.88, "RFBW_MHz": 100 },
+ "clock": { "refClkDiv": 2, "devClkIndex": 5 }
+}

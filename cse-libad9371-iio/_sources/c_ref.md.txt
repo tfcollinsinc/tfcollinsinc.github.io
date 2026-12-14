@@ -1,0 +1,271 @@
+(C-target)=
+# C Reference API
+
+Headers are under `ad9371_pg/`; `ad9371_pg/profile.h` and `ad9371_pg/target.h` bring in everything an application
+needs. Everything below is documented in the headers themselves; the build fails when a function, an argument, a
+return value, a structure member or a macro is left undescribed.
+
+## Conventions
+
+- A function that can fail returns `AD9371_OK` (0) or a negative code.
+- `err` and `errlen`: a buffer, and its size in bytes, that receives a message for a person when the function
+  fails. 256 bytes hold every message. `err` may be `NULL` when the message is not wanted.
+- Arguments marked *out* are written by the function. A pointer the function returns or stores for the caller
+  says how it is released.
+- Rates are in MSPS and frequencies in MHz where a name ends in `_MHz`, in Hz where it ends in `_Hz`, in kHz where
+  it ends in `_kHz`.
+
+```{eval-rst}
+.. doxygendefine:: AD9371_OK
+
+.. doxygendefine:: AD9371_ERR_ARG
+
+.. doxygendefine:: AD9371_ERR_NOMEM
+
+.. doxygendefine:: AD9371_ERR_NOCONV
+
+.. doxygendefine:: AD9371_ERR_CONFIG
+
+.. doxygendefine:: AD9371_ERR_TARGET
+
+.. doxygendefine:: AD9371_ERR_FORMAT
+
+.. doxygendefine:: AD9371_ERR_PARSE
+
+.. doxygenfunction:: ad9371_version
+
+.. doxygenfunction:: ad9371_free
+```
+
+## Configuration
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_tx_cfg
+    :members:
+
+.. doxygenstruct:: ad9371_rx_cfg
+    :members:
+
+.. doxygenstruct:: ad9371_clock_opts
+    :members:
+
+.. doxygenstruct:: ad9371_user_cfg
+    :members:
+
+.. doxygenfunction:: ad9371_cfg_defaults
+
+.. doxygenfunction:: ad9371_cfg_from_json
+```
+
+## Generating and writing a profile
+
+```{eval-rst}
+.. doxygenfunction:: ad9371_generate
+
+.. doxygenfunction:: ad9371_profile_free
+
+.. doxygenstruct:: ad9371_profile
+    :members:
+
+.. doxygenenum:: ad9371_format
+
+.. doxygenfunction:: ad9371_format_profile
+
+.. doxygenfunction:: ad9371_write_profile
+
+.. doxygendefine:: AD9371_DRIVER_MAX_BYTES
+```
+
+## Checking a profile against a target system
+
+See [the command line tool](cli.md) for what is checked and for the target file.
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_target_link
+    :members:
+
+.. doxygenstruct:: ad9371_target
+    :members:
+
+.. doxygenstruct:: ad9371_target_report
+    :members:
+
+.. doxygenenum:: ad9371_link_id
+
+.. doxygenfunction:: ad9371_target_from_json
+
+.. doxygenfunction:: ad9371_target_check
+
+.. doxygenfunction:: ad9371_link_name
+
+.. doxygendefine:: AD9371_MIN_LANE_RATE_MBPS
+
+.. doxygendefine:: AD9371_MAX_LANE_RATE_MBPS
+
+.. doxygendefine:: AD9371_TARGET_MAX_DEV_CLK
+
+.. doxygendefine:: AD9371_TARGET_MAX_PROBLEMS
+
+.. doxygendefine:: AD9371_TARGET_MSG_LEN
+```
+
+## Reading a profile the way the driver does
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_parsed_profile
+    :members:
+
+.. doxygenstruct:: ad9371_parsed_rx
+    :members:
+
+.. doxygenstruct:: ad9371_parsed_tx
+    :members:
+
+.. doxygenstruct:: ad9371_parsed_fir
+    :members:
+
+.. doxygenfunction:: ad9371_profile_parse
+
+.. doxygenfunction:: ad9371_profile_driver_check
+```
+
+## The stages behind `ad9371_generate`
+
+`ad9371_generate` runs these in order. They are public so that one stage can be used or tested alone.
+
+### Clock tree and filter chains
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_datapath
+    :members:
+
+.. doxygenstruct:: ad9371_rx_path
+    :members:
+
+.. doxygenfunction:: ad9371_datapath_solve
+
+.. doxygendefine:: AD9371_MAX_REF_CLKS
+```
+
+### Device clock
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_clock_sel
+    :members:
+
+.. doxygenfunction:: ad9371_clock_select
+
+.. doxygenstruct:: ad9371_ad9528
+    :members:
+
+.. doxygenfunction:: ad9371_ad9528_rates
+```
+
+### Programmable filters
+
+```{eval-rst}
+.. doxygenenum:: ad9371_rx_mode
+
+.. doxygenstruct:: ad9371_rx_pfir_in
+    :members:
+
+.. doxygenstruct:: ad9371_rx_pfir
+    :members:
+
+.. doxygenfunction:: ad9371_rx_pfir_design
+
+.. doxygenstruct:: ad9371_tx_pfir_in
+    :members:
+
+.. doxygenstruct:: ad9371_tx_pfir
+    :members:
+
+.. doxygenfunction:: ad9371_tx_pfir_design
+
+.. doxygendefine:: AD9371_MAX_PFIR_TAPS
+
+.. doxygendefine:: AD9371_FFTLEN
+```
+
+### ADC
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_adc
+    :members:
+
+.. doxygenfunction:: ad9371_adc_design
+
+.. doxygenstruct:: ad9371_adc_stf
+    :members:
+
+.. doxygenfunction:: ad9371_adc_eval_stf
+
+.. doxygenfunction:: ad9371_adc_response
+
+.. doxygendefine:: AD9371_ADC_PROFILE_BYTES
+
+.. doxygendefine:: AD9371_ADC_PROFILE_WRITTEN
+
+.. doxygendefine:: AD9371_ADC_STF_MAX
+```
+
+### Filter design kernel
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_remez_info
+    :members:
+
+.. doxygenfunction:: ad9371_arbmag_design
+
+.. doxygenfunction:: ad9371_remez_design
+```
+
+## JSON helpers
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_json
+    :members:
+
+.. doxygenenum:: ad9371_json_type
+
+.. doxygenfunction:: ad9371_json_parse
+
+.. doxygenfunction:: ad9371_json_free
+
+.. doxygenfunction:: ad9371_read_file
+
+.. doxygenfunction:: ad9371_json_get
+
+.. doxygenfunction:: ad9371_json_num
+
+.. doxygenfunction:: ad9371_json_at
+```
+
+## Numeric helpers
+
+MATLAB functions the wizard relies on, kept public for the tests.
+
+```{eval-rst}
+.. doxygenstruct:: ad9371_cplx
+    :members:
+
+.. doxygenfunction:: ad9371_linspace
+
+.. doxygenfunction:: ad9371_freqz_whole
+
+.. doxygenfunction:: ad9371_spline
+
+.. doxygenfunction:: ad9371_solve
+
+.. doxygenfunction:: ad9371_bround
+
+.. doxygenfunction:: ad9371_dbv
+
+.. doxygenfunction:: ad9371_dbinv
+
+.. doxygenfunction:: ad9371_cabs
+
+.. doxygenfunction:: ad9371_cmul
+
+.. doxygenfunction:: ad9371_cinv
+```

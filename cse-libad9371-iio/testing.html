@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The reference for a port is the original’s output. No licensed MATLAB was available while this port was written, so the references are files MATLAB produced earlier:" name="description" />
+
+    <title>Testing &#8212; libad9371-iio v0.1.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="License" href="license.html" />
+    <link rel="prev" title="Wizard Behaviours" href="wizard.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libad9371-iio">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="index.html">
+          <div>libad9371-iio</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Testing</a><ul>
+<li><a class="reference internal" href="#what-the-output-is-compared-with">What the output is compared with</a></li>
+<li><a class="reference internal" href="#regression-tests-ctest">Regression tests (<code class="docutils literal notranslate"><span class="pre">ctest</span></code>)</a></li>
+<li><a class="reference internal" href="#hardware-tests-tests-hardware">Hardware tests (<code class="docutils literal notranslate"><span class="pre">tests/hardware</span></code>)</a><ul>
+<li><a class="reference internal" href="#what-the-board-did-2026-12-03">What the board did (2026-12-03)</a></li>
+<li><a class="reference internal" href="#the-response-at-rf-2026-12-12">The response at RF (2026-12-12)</a><ul>
+<li><a class="reference internal" href="#other-people-s-signals">Other people’s signals</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#what-this-does-and-does-not-show">What this does and does not show</a></li>
+<li><a class="reference internal" href="#offline-tests">Offline tests</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#python-package-python-tests">Python package (<code class="docutils literal notranslate"><span class="pre">python/tests</span></code>)</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="logo" href="index.html">
+      <img class="only-light" src="_static/logos/libad9371-iio.svg"/>
+      <img class="only-dark" src="_static/logos/libad9371-iio_w.svg"/>
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">Table of Contents</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build_and_install.html">Build and Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Tool</a></li>
+<li class="toctree-l1"><a class="reference internal" href="formats.html">The Two Output Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="c_ref.html">C Reference API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python.html">Python Bindings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wizard.html">Wizard Behaviours</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="testing">
+<h1>Testing<a class="headerlink" href="#testing" title="Link to this heading"></a></h1>
+<section id="what-the-output-is-compared-with">
+<h2>What the output is compared with<a class="headerlink" href="#what-the-output-is-compared-with" title="Link to this heading"></a></h2>
+<p>The reference for a port is the original’s output. No licensed MATLAB was available while this port was written,
+so the references are files MATLAB produced earlier:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Reference</p></th>
+<th class="head"><p>What it pins</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>The sample shipped with the wizard: <code class="docutils literal notranslate"><span class="pre">gui/profile.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">gui/profile_rxadc.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">gui/profile_orxadc.txt</span></code></p></td>
+<td><p>MATLAB-format output for that configuration, byte for byte, including both 8192-line ADC response files</p></td>
+</tr>
+<tr class="row-odd"><td><p>The six AD9371 example profiles Analog Devices publishes for the Linux driver (iio-oscilloscope, pyadi-iio)</p></td>
+<td><p>Driver-format output for those settings, byte for byte: clock tree, dividers, filter chain, corners, ADC codes, every coefficient</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Together that is 7 configurations, 21 filters (12 distinct designs) and 21 sets of ADC codes, all reproduced
+exactly.</p>
+<p><strong>Not compared with MATLAB</strong>, because no MATLAB output exists for them:</p>
+<ul class="simple">
+<li><p>the sniffer path, the DEC4 chain, forced tap counts, unequal pass and stop weights;</p></li>
+<li><p>the numbers in the error messages (each message’s text was matched against the wizard’s source mechanically;
+the values the tests expect in them were worked out by hand from that source);</p></li>
+<li><p>the ADC design’s pole-cancellation decision close to its threshold;</p></li>
+<li><p>the one setting for which the wizard’s own writer is expected to fail (Tx filter gain 2).</p></li>
+</ul>
+<p>For these the regression tests hold the port against expectations derived from reading the wizard’s source, which
+shows the port does what its author understood the wizard to do, not that MATLAB does the same.
+<code class="docutils literal notranslate"><span class="pre">matlab_regression/</span></code> contains the scripts that produce the missing references with a licensed MATLAB
+(<code class="docutils literal notranslate"><span class="pre">gen_golden.m</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_export_adc_sweep.m</span></code>); <code class="docutils literal notranslate"><span class="pre">ctest</span></code> compares against their output as soon as it exists in
+<code class="docutils literal notranslate"><span class="pre">c/tests/golden</span></code> and <code class="docutils literal notranslate"><span class="pre">c/tests/fixtures</span></code>. The scripts themselves have not been run yet.</p>
+</section>
+<section id="regression-tests-ctest">
+<h2>Regression tests (<code class="docutils literal notranslate"><span class="pre">ctest</span></code>)<a class="headerlink" href="#regression-tests-ctest" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-S<span class="w"> </span>c<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tests</p></th>
+<th class="head"><p>What they check</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">remez_*</span></code></p></td>
+<td><p>the Parks-McClellan kernel on fixed designs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">refcase_*</span></code></p></td>
+<td><p>datapath, clocks, AD9528 dividers, corners, ADC codes, tap counts, gains and every coefficient against the seven existing profiles</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">adcresp_wizard_sample_*</span></code>, <code class="docutils literal notranslate"><span class="pre">profile_matlab_wizard_sample</span></code></p></td>
+<td><p>the wizard’s shipped sample, byte for byte (need the submodule)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">driver_form_*</span></code></p></td>
+<td><p>driver-format output: equal to the six public profiles byte for byte, taken by the parser model, complete</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parse_rules</span></code></p></td>
+<td><p>the parser model: single changes to a good profile that must load, load incompletely or be refused; the 8191-byte limit</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">case_*</span></code></p></td>
+<td><p>one per file in <code class="docutils literal notranslate"><span class="pre">c/tests/cases</span></code>: accepted configurations (with the lines they must contain) and one per error message of the wizard</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">target_check</span></code></p></td>
+<td><p>the fit check: lane rates, clock relations, device clock and sniffer rule, with expectations worked out by hand</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cli_*</span></code></p></td>
+<td><p>the tool: every exit status, both formats, <code class="docutils literal notranslate"><span class="pre">--stf</span></code>, <code class="docutils literal notranslate"><span class="pre">--target</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">install_consume</span></code></p></td>
+<td><p>the installed package, used from a separate CMake project</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs_*</span></code></p></td>
+<td><p>the documentation’s example program runs, its help text is the tool’s, its example configuration fits the recorded board</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The CI workflow runs them on Linux (GCC), Windows (MSVC) and macOS (Clang), under AddressSanitizer and
+UndefinedBehaviorSanitizer, and without the wizard submodule.</p>
+</section>
+<section id="hardware-tests-tests-hardware">
+<h2>Hardware tests (<code class="docutils literal notranslate"><span class="pre">tests/hardware</span></code>)<a class="headerlink" href="#hardware-tests-tests-hardware" title="Link to this heading"></a></h2>
+<p>A pytest suite loads the generated profiles on a real board: an ADRV9371 on a ZC706 in the lab, reserved and
+booted through labgrid (<code class="docutils literal notranslate"><span class="pre">scripts/hw/hw-run.sh</span> <span class="pre">zc706</span> <span class="pre">&lt;out&gt;</span></code>; workflow <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code>, dispatched or weekly).</p>
+<p>Before anything is written, the board is asked how it is configured (<code class="docutils literal notranslate"><span class="pre">scripts/read-target.sh</span></code>) and the library
+says which profiles can run there. A profile that cannot is not written to the board. For the others,
+<code class="docutils literal notranslate"><span class="pre">tests/hardware/boards.json</span></code> records what the board must do:</p>
+<dl class="simple myst">
+<dt>load</dt><dd><p>the driver accepts the profile; the radio is on; the clock, Rx and Tx PLLs are locked; every JESD204 link is in
+DATA; the Rx, observation and Tx sample rates and bandwidths read back as the profile has them; the drivers logged
+nothing but the line that reports success, and the log was read whole; Rx and the observation receiver (the sniffer input too, when the profile has a sniffer section)
+deliver samples that are not constant.</p>
+</dd>
+<dt>loopback</dt><dd><p>with the device’s digital loopback on, a different QPSK block sent on each Tx channel comes back bit for bit on
+the observation receiver and, where Rx runs at the Tx rate, on both Rx channels.</p>
+</dd>
+<dt>reject</dt><dd><p>a tripwire: a profile the library rules out, written all the same. The driver must refuse it, the kernel log
+must hold the complaint recorded for it, the board must keep answering, and the baseline profile must load
+afterwards.</p>
+</dd>
+<dt>RF response</dt><dd><p>for a few cases, on a board whose Tx output is connected to an Rx input: the response of the receive chain and
+of the transmit chain, measured with a tone (<a class="reference internal" href="#the-response-at-rf-2026-12-12"><span class="xref myst">below</span></a>). The pass band must be
+flat and the stop band down by what <code class="docutils literal notranslate"><span class="pre">boards.json</span></code> records; the pass band must agree with what the filters
+written in the profile predict, and the stop band must not lie above it.</p>
+</dd>
+</dl>
+<p>Every case starts from the board’s baseline profile, because what the driver does with a profile depends on what
+it was running before. The first test loads a profile Analog Devices ships for the board (the control): if that
+one does not load cleanly, the board is at fault, not the generator.</p>
+<p>The expectations were not written by hand. <code class="docutils literal notranslate"><span class="pre">hw-run.sh</span> <span class="pre">--look</span></code> reads what the board reports without loading
+anything; <code class="docutils literal notranslate"><span class="pre">--survey</span></code> loads every profile, including the ones the library rules out, records what happens and
+proposes the entries. Where board and library disagree the survey reports a finding instead of an expectation.
+<code class="docutils literal notranslate"><span class="pre">--rf</span></code> does the same for the RF check: it listens for other transmitters with the Tx silent, finds which Tx
+output reaches which receive input and how strongly, sweeps a few profiles and proposes their limits.</p>
+<section id="what-the-board-did-2026-12-03">
+<h3>What the board did (2026-12-03)<a class="headerlink" href="#what-the-board-did-2026-12-03" title="Link to this heading"></a></h3>
+<p>Kuiper 2023_R2_P1, kernel 6.1.70, HDL <code class="docutils literal notranslate"><span class="pre">hdl_2023_r2</span></code>, AD9371 revision 3 with firmware 5.2.2; links Rx M=4 L=2,
+observation M=2 L=2, Tx M=4 L=4; device clock from an AD9528. <code class="docutils literal notranslate"><span class="pre">tests/hardware/evidence/survey-zc706.json</span></code> is the
+survey’s record: every profile, what the library said about it and what the board did, with the kernel log.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Profiles</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Given to the board by the survey</p></td>
+<td><p>40: the 28 regression cases that give a driver-format profile and twelve more (ten at a 122.88 MHz device clock, two tripwires)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Load cleanly</p></td>
+<td><p>36, among them three with a sniffer section, the DEC4 chain, forced 24-tap filters, unequal weights, VCXO clocking and device clocks of 61.44, 76.8, 122.88, 153.6 and 307.2 MHz; lane rates from 1228.8 to 6144 Mbps</p></td>
+</tr>
+<tr class="row-even"><td><p>Loopback bit-exact, samples unchanged</p></td>
+<td><p>all 36 into the observation receiver; into Rx for the 3 where Rx runs at the Tx rate</p></td>
+</tr>
+<tr class="row-odd"><td><p>Refused, and ruled out by the library</p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>Loaded although the library ruled them out, or refused although it did not</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Three of the four refusals are the tripwires:</p>
+<ul class="simple">
+<li><p>A device clock the AD9528 cannot supply, 98.304 MHz: “Requesting device clock 98304000 failed got 94523077”.
+This is the fit check’s device clock rule in the board’s own words.</p></li>
+<li><p>Lane rates of 7372.8 and 6400 Mbps, above the AD9371’s 6144 Mbps: “set REFCLK to device/link rate 184320000 Hz
+failed”, “set lane rate 7372800 kHz failed” (and the same for 6400000 kHz). The FPGA’s JESD204 link layer
+refuses these before the AD9371 is asked, so they show that the board stops such a profile, not that the
+device’s own limit is where the fit check puts it.</p></li>
+</ul>
+<p>The fourth was ruled out by the sniffer rule alone and refused by the FPGA’s Tx link layer for a reason the
+library does not model (“set REFCLK to device/link rate 92160000 Hz failed”), so it shows nothing about the
+sniffer rule.</p>
+<p>The judged suite then ran three times in a row and passed each time (36 loads, 3 tripwires and the control per
+run). It allows a load one more try, and says so when it uses it: 4 of the 108 first tries logged a framer status
+with the “lane FIFO pointer delta has changed” bit set (<code class="docutils literal notranslate"><span class="pre">framerStatus</span> <span class="pre">(0x7E)</span></code>, twice on the Rx framer and twice on
+the observation framer) and loaded cleanly on the second try. They were four different profiles, none of them twice,
+so this looks like the link’s start-up on this board and not like something a profile does; it was not looked into
+further.</p>
+<p>A first survey, a day earlier, changed the library in two places. A forced 72-tap Rx filter loaded and left the Rx
+path dead, and two profiles whose device clock is not a whole number of kHz loaded with a clock PLL warning in the
+kernel log, which the suite’s log check then missed. The driver format now refuses both kinds (see
+<a class="reference internal" href="formats.html"><span class="std std-doc">the two output formats</span></a>), and the log check now fails a load on any driver line other than the
+success line.</p>
+<p>The suite ran again on 2026-12-12, three times, from the workflow on the lab runner: every load, loopback and
+tripwire as recorded. In 120 first tries one load needed its second (<code class="docutils literal notranslate"><span class="pre">snf_on_307</span></code>, an observation framer status,
+as above).</p>
+</section>
+<section id="the-response-at-rf-2026-12-12">
+<h3>The response at RF (2026-12-12)<a class="headerlink" href="#the-response-at-rf-2026-12-12" title="Link to this heading"></a></h3>
+<p>On this board Tx1 is connected to Rx1 and Tx2 to Rx2: a tone sent with no Tx attenuation arrives 1.4 dB below
+full scale, follows the attenuation dB for dB, and is more than 70 dB weaker on the other pairing. That is enough
+to measure the filters through the analog part of the chip without an instrument.</p>
+<dl class="simple myst">
+<dt>Receive chain</dt><dd><p>Tx sends one tone and stays as it is; only the Rx LO moves, which puts the tone anywhere relative to the
+receiver’s band. The RF frequency never changes, so the connection weighs every point alike and the level
+against the LO offset is the response of the analog filter, the ADC, the decimation filters and the profile’s
+FIR filter together. A tone outside the output band comes back folded into it, attenuated by the stop band;
+the sweep covers the pass band and the two nearest bands on either side that fold back onto it.</p>
+</dd>
+<dt>Transmit chain</dt><dd><p>the tone moves across the Tx band and the Rx LO follows, so it always arrives at the same place in the
+receiver’s band. The images the interpolation leaves one input rate away are measured with the Rx LO on them.
+The connection is part of this reading and can tilt it across the band; a baseband filter treats both sides
+of the LO alike, so the pass band is judged on the mean of the two sides, which a tilt does not enter.</p>
+</dd>
+</dl>
+<p>What each chain should do is worked out from the profile text alone (<code class="docutils literal notranslate"><span class="pre">tests/hardware/ad9371_rf.py</span></code>: the
+coefficients written in it, the device’s fixed filters, and the analog corners it sets), not by the library.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Profile</p></th>
+<th class="head"><p>Chain</p></th>
+<th class="head"><p>Pass band varies by</p></th>
+<th class="head"><p>Furthest from prediction</p></th>
+<th class="head"><p>Strongest in stop band</p></th>
+<th class="head"><p>Predicted there</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Analog Devices’ own (the control)</p></td>
+<td><p>Rx 122.88 MSPS, 100 MHz</p></td>
+<td><p>0.54 dB</p></td>
+<td><p>0.36 dB</p></td>
+<td><p>-72.9 dB</p></td>
+<td><p>-77.0 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 122.88 MSPS, 100 MHz</p></td>
+<td><p>0.50 dB</p></td>
+<td><p>0.14 dB</p></td>
+<td><p>-66.5 dB</p></td>
+<td><p>-66.8 dB</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hw_tx245_rx122_orx245</span></code></p></td>
+<td><p>Rx 122.88 MSPS, 100 MHz</p></td>
+<td><p>0.54 dB</p></td>
+<td><p>0.36 dB</p></td>
+<td><p>-74.0 dB</p></td>
+<td><p>-77.0 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 245.76 MSPS, 200 MHz</p></td>
+<td><p>1.14 dB</p></td>
+<td><p>0.45 dB</p></td>
+<td><p>-67.5 dB</p></td>
+<td><p>-66.9 dB</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hw_tx122_rx30_orx122</span></code></p></td>
+<td><p>Rx 30.72 MSPS, 25 MHz, 72 taps, decimating by 4</p></td>
+<td><p>0.18 dB</p></td>
+<td><p>0.12 dB</p></td>
+<td><p>-58.3 dB</p></td>
+<td><p>-58.0 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 122.88 MSPS, 100 MHz</p></td>
+<td><p>0.49 dB</p></td>
+<td><p>0.14 dB</p></td>
+<td><p>-65.8 dB</p></td>
+<td><p>-66.8 dB</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hw_tx61_rx61_orx61</span></code></p></td>
+<td><p>Rx 61.44 MSPS, 50 MHz</p></td>
+<td><p>0.27 dB</p></td>
+<td><p>0.22 dB</p></td>
+<td><p>-73.1 dB</p></td>
+<td><p>-88.6 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 61.44 MSPS, 50 MHz, filter interpolating by 2</p></td>
+<td><p>0.16 dB</p></td>
+<td><p>0.06 dB</p></td>
+<td><p>-61.7 dB</p></td>
+<td><p>-62.1 dB</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hw_tx245_rx122_orx245_dec4</span></code></p></td>
+<td><p>Rx on the DEC4 chain</p></td>
+<td><p>0.49 dB</p></td>
+<td><p>0.45 dB</p></td>
+<td><p>-72.8 dB</p></td>
+<td><p>-67.0 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 245.76 MSPS, 200 MHz</p></td>
+<td><p>1.12 dB</p></td>
+<td><p>0.44 dB</p></td>
+<td><p>-64.9 dB</p></td>
+<td><p>-66.9 dB</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">adv_force_rx24</span></code></p></td>
+<td><p>Rx with a forced 24-tap filter</p></td>
+<td><p>0.56 dB</p></td>
+<td><p>0.36 dB</p></td>
+<td><p>-43.7 dB</p></td>
+<td><p>-42.9 dB</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>Tx 245.76 MSPS, 200 MHz</p></td>
+<td><p>1.13 dB</p></td>
+<td><p>0.44 dB</p></td>
+<td><p>-68.2 dB</p></td>
+<td><p>-66.9 dB</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>(<code class="docutils literal notranslate"><span class="pre">tests/hardware/evidence/rf-survey-zc706.json</span></code>, Tx LO 3000 MHz.)</p>
+<p>The measurement sees 81 to 91 dB below the pass band, so a reading in the low -70s is near its floor (the
+61.44 MSPS Rx filter is better than this can show). Where the stop band is well above the floor it comes out
+where the coefficients put it: the 24-tap filter’s weak stop band (43 dB) and the 72-tap filter’s (58 dB) within
+1 dB, the Tx images within 2 dB. The pass bands, including the roll-off at the band edge, lie within 0.5 dB of
+the prediction everywhere.</p>
+<p>The generated profile with the rates of Analog Devices’ own measures the same as theirs.</p>
+<p>On the DEC4 chain the board rejects more than predicted: 196 MHz from the LO, where that chain’s digital
+filters leave 67 dB, 76 to 81 dB were measured. The prediction knows the analog part as the single pole the
+profile sets, and the device does more out there. A stop band deeper than predicted is therefore not counted
+against a profile; one that is shallower is.</p>
+<section id="other-people-s-signals">
+<h4>Other people’s signals<a class="headerlink" href="#other-people-s-signals" title="Link to this heading"></a></h4>
+<p>The first version of this check was made with the Tx LO at 2500 MHz, where the board’s Tx LO starts. It passed
+when first run on the board and then failed in the workflow’s run: a Tx image of the 61.44 MSPS profile read 42 dB down instead
+of 62. The cause was not the profile. With that LO those images are read at 2440 to 2464 MHz, and the receiver
+hears the lab’s Wi-Fi there (2452 to 2472 MHz, 35 dB above its own noise, in bursts, with the Tx silent). A
+burst during a reading was taken for the image.</p>
+<p>Two things follow from it:</p>
+<ul class="simple">
+<li><p>The check is made with the Tx LO at 3000 MHz. The survey listens with the Tx silent before it measures and
+proposes nothing where it hears somebody in what the sweeps listen to; on this board it heard nobody between
+2645 and 3359 MHz, and the Wi-Fi from 2300 to 2570 MHz. The offline tests refuse a recorded check whose sweeps
+would listen in the 2.4 GHz or 5 GHz bands.</p></li>
+<li><p>A reading that does not stand out of what lies beside it is not a tone. Such a reading is taken again, up to
+three times, and if it stays the check fails saying that something else transmits there, not that the filter
+leaks.</p></li>
+</ul>
+<p>That the check notices a wrong filter was tried on the board: with the Rx filter of a generated profile replaced
+by a single tap, the receive check fails (what should be suppressed is only 3.4 dB down, the pass band varies by
+1.34 dB), and so does the transmit check, which reads the Tx through that receiver; with the Tx filter replaced,
+the transmit check fails (the pass band varies by 2.90 dB and lies 2.28 dB from the prediction) while the
+receive check still passes.</p>
+<p>The survey and three judged runs after it agree to 0.05 dB in the pass band and to 1.5 dB in the stop band,
+where the readings are near the floor; no reading had to be taken twice.</p>
+</section>
+</section>
+<section id="what-this-does-and-does-not-show">
+<h3>What this does and does not show<a class="headerlink" href="#what-this-does-and-does-not-show" title="Link to this heading"></a></h3>
+<p>A clean load shows that the profile is well-formed, complete and self-consistent as far as the driver, the device’s
+firmware and the JESD204 links check: clock tree, dividers, rates, filter sizes, ADC settings accepted by the
+tuner. The loopback shows that samples pass through the framers and deframer under the profile.</p>
+<p>The RF check shows, for the five profiles it covers, that the Rx and Tx filters the library designed give a flat
+pass band and the predicted stop band through the real analog path, which is what the design is for: the filters
+compensate the analog roll-off, and the measured pass bands are flat to about 0.6 dB for Rx and 1.1 dB for Tx.</p>
+<p>It does not show:</p>
+<ul class="simple">
+<li><p>the same for the other 31 profiles that load, for the observation receiver or the sniffer input (on its own LO
+the observation receiver delivered only zeros on this board, and its inputs may not be connected), or for the
+second channel;</p></li>
+<li><p>that the ADC settings are the best ones: a wrong ADC setting would have to bend the pass band or lift the noise
+to be seen here. Noise, linearity and spurious performance are not measured;</p></li>
+<li><p>stop bands deeper than about 75 dB, and anything of the Tx beyond its nearest image;</p></li>
+<li><p>absolute levels: every figure is relative to the chain’s own pass band;</p></li>
+<li><p>anything at another carrier frequency than 3000 MHz.</p></li>
+</ul>
+<p>The board’s JESD204 mode is one of many. The fit check’s rules were confirmed where this board could confirm them;
+the sniffer rule and the limits of other FPGA transceivers were not.</p>
+</section>
+<section id="offline-tests">
+<h3>Offline tests<a class="headerlink" href="#offline-tests" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/hardware</span></code> without a board runs the suite’s own logic (CI does, on every push): reading profiles, an
+independent model of what the driver’s parser takes, the verdict and retry logic, the survey’s proposal, the arithmetic of the RF check (reading a tone’s level out of samples, the response a profile predicts, how a sweep is judged),
+<code class="docutils literal notranslate"><span class="pre">scripts/read-target.sh</span></code> against made-up device trees, and that the recorded board description and the recorded
+expectations agree. The board tests skip there.</p>
+</section>
+</section>
+<section id="python-package-python-tests">
+<h2>Python package (<code class="docutils literal notranslate"><span class="pre">python/tests</span></code>)<a class="headerlink" href="#python-package-python-tests" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>pytest<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pytest<span class="w"> </span>python/tests
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tests</p></th>
+<th class="head"><p>What they check</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_matches_headers.py</span></code></p></td>
+<td><p>every structure (fields, types, order, array sizes), constant, enumeration and function signature of the package equals what the C headers declare, read as text; all 39 public functions are bound</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_api.py</span></code></p></td>
+<td><p>every case of <code class="docutils literal notranslate"><span class="pre">c/tests/cases</span></code> run through the bindings meets what the case expects, as <code class="docutils literal notranslate"><span class="pre">ctest</span></code> requires of the C library; each stage called alone reproduces what <code class="docutils literal notranslate"><span class="pre">generate</span></code> computed; the target check; the documented example</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_loading.py</span></code></p></td>
+<td><p>importing the package does not need the C library; a missing or foreign library is reported with what to do</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A <code class="docutils literal notranslate"><span class="pre">ctypes</span></code> structure that differs from the C structure does not fail, it reads the wrong memory, which is why the
+first file exists. It was checked by breaking the bindings on purpose (a wrong field type, two fields swapped,
+array dimensions transposed, a wrong flag value, a wrong and a missing argument): each was caught.</p>
+<p>CI builds the wheels with cibuildwheel on Linux (manylinux and musllinux containers), macOS and Windows, installs
+each into a fresh environment and runs these tests there; it also builds the source distribution and tests it on
+Python 3.9, and runs <code class="docutils literal notranslate"><span class="pre">ctest</span></code> with the library built shared on the three systems.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="wizard.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Wizard Behaviours</a>
+    <a href="license.html" title="Next document (Alt+Shift+RightArrow)" class="next">License</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, Analog Devices, Inc.
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

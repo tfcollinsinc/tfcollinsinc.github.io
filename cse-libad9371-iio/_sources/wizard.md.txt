@@ -1,0 +1,44 @@
+# Wizard Behaviours
+
+The port reproduces the wizard (`ad937x-filter-wizard` v1.8, commit `3e407b0`) as it is, including behaviours that
+look like mistakes. Reproducing them keeps the output and the error messages comparable with MATLAB's; changing
+them is a decision for whoever owns the wizard. `c/PORTING_NOTES.md` has the full list with the source locations.
+
+## Behaviours reproduced on purpose
+
+| Behaviour | Consequence |
+| --- | --- |
+| Rates must satisfy exact floating-point equalities (DAC clock / Tx rate must equal 2, 4, 8 or 16 exactly) | About 13 % of the rates on a 0.01 MHz grid are rejected with "Total Interpolation should be 2, 4, 8 or 16. Calculated Tx interpolation was 4.000000e+00." LTE rates pass |
+| The DEC4 chain is never chosen unless the Advanced setting asks for it | Settings that only DEC4 could serve are rejected |
+| "ORx output rate should be greater than 20MHz..." tests against 30 | The message cannot appear: the Tx rate, which must equal the ORx rate, is checked first |
+| The sniffer decimation error prints the Rx figure | Misleading number in that message |
+| With the VCXO option, "Generate" takes the first reference clock candidate even when the AD9528 cannot produce it | Only touching a clock control selects from the producible list; the configuration's `clock` keys model that |
+| A device clock picked from the list is read back from its three-decimal text (68.267, not 68.2666...) | The clock that is written is off by up to 0.5 kHz in that flow |
+| The device clock list has entries that are not a whole number of kHz (68.2666..., 72.2823... MHz), written rounded | The driver refuses the rounded figure; the driver format refuses such a clock (see [the two output formats](formats.md)) |
+| `enHighRejDec5=1` whenever DEC5 is used, although the Rx filter design models the plain DEC5 filter when RHB1 is off | The compensation is designed for a different half-band response than the device uses |
+| The Tx filter's desired response is taken one frequency bin late | Slightly shifted target response |
+| A forced tap count on a path that does not decimate loses one tap (47, 71); only 23 is padded back to 24 | Not expressible in the driver format |
+| A forced tap count is taken as given, also when it is more than the device can compute at the path's rate (72 taps at filter decimation 2 with RHB1 off) | The wizard writes a profile that loads and leaves the path dead; the driver format refuses it |
+| Tx filter gain: the wizard stores the multiplier it applied (2, 1, 0.5) and its writer knows 1 and 0.5 only | For 2 the wizard's writer stops with "Unrecognized function or variable 'txPfirGain'."; the MATLAB format reproduces that error, the driver format refuses |
+| Numbers printed through `%d` | Whole numbers as such, anything else in exponent notation; `<dacDiv= 2>` with a space |
+
+## Where the port differs
+
+- ADC response files are named after the output file without its extension. The wizard cuts the path at its first
+  `.`, which misplaces them for a path such as `./out/profile.txt`.
+- When the MATLAB-format writer fails, no file is left behind. The wizard leaves a partial one.
+- A VCXO frequency the AD9528 cannot use is an error wherever it appears. In the GUI such a failure after a
+  reference-divider change leaves the previous profile writable.
+- The plots and the GUI are not ported.
+
+## Filter design
+
+The wizard designs its filters with `fdesign.arbmag` and `design('equiripple')`, which is a weighted
+Parks-McClellan design on a grid interpolated from the points the wizard supplies. The port has its own
+implementation (double-double arithmetic in the exchange). Unlike its ADRV9009 sibling it reproduces MATLAB's
+coefficients exactly for every filter there is MATLAB output for (21 filters, 12 of them distinct designs), so the
+regression tests compare coefficients for equality rather than within a tolerance.
+
+Two rules of the grid construction were inferred from those filters rather than read from MATLAB's source (how
+the supplied points are interpolated, and that a band consisting of one point is joined to the band before it).
+They hold for every filter checked; unequal pass and stop weights are the setting they are least tested on.

@@ -1,0 +1,175 @@
+# Command Line Tool
+
+*ad9371_pg_cli* generates a profile from a JSON configuration without writing any code.
+
+## Usage
+
+```{literalinclude} _static/cli_help.inc
+:language: text
+```
+
+| Option | Argument | Required | What it does |
+| --- | --- | --- | --- |
+| `--config` | path of a JSON file | yes | The configuration to generate from; see [Input configuration](#input-configuration). |
+| `--out` | path of the file to write | yes | Where the profile text goes. An existing file is overwritten. Nothing is written unless the exit status is 0. |
+| `--format` | `driver` or `matlab` | no, default `driver` | `driver`: the file the Linux `ad9371` driver loads through its `profile_config` attribute. `matlab`: the file the MATLAB wizard writes, byte for byte; the Linux driver does not load it. See [the two output formats](formats.md). |
+| `--stf` | none | no | Also write the ADC response files next to the profile; see [Output](#output). On by default with `--format matlab`, off with `--format driver`. |
+| `--no-stf` | none | no | Do not write the ADC response files, also with `--format matlab`. |
+| `--target` | path of a JSON file | no | A description of the system the profile is for. The profile is only written when it fits; see [Checking a profile against the target system](#checking-a-profile-against-the-target-system). |
+| `--help`, `-h` | none | no | Print the usage text and exit with status 0. |
+
+| Exit status | Meaning |
+| --- | --- |
+| 0 | the profile was written |
+| 1 | the configuration is rejected; the wizard's message is on stderr |
+| 2 | usage or I/O error: an unknown option, a file that cannot be read or written, a configuration that is not valid JSON, has an unknown key or a value of the wrong type |
+| 3 | the profile does not fit the target given with `--target`; the reasons are on stderr |
+| 4 | the profile cannot be expressed in the requested format; the reason is on stderr |
+
+No file is written unless the exit status is 0.
+
+## Input configuration
+
+The file is a JSON object that uses the parameters of the wizard's GUI. A key that is left out keeps its default,
+the value the GUI starts with; `{}` is a valid configuration. A key the tool does not know is an error, and so is a
+value of the wrong type (exit status 2): rates, bandwidths and weights are numbers, switches are `true` or `false`
+(`1` and `0` are accepted), counts and indices are whole numbers.
+
+The ranges below are the wizard's. A value outside them is rejected with the wizard's message (exit status 1).
+
+### `Tx`: the transmit path
+
+| Key | Unit | Default | Meaning and range |
+| --- | --- | --- | --- |
+| `input_rate_MHz` | MSPS | 245.76 | Sample rate at the Tx input. 30 to 320, and equal to `ORx.output_rate_MHz`. |
+| `synthesis_RFBW_MHz` | MHz | 200 | Bandwidth the Tx path passes: the signal and what predistortion adds around it. 20 to 240, at most 82 % of the input rate. |
+| `prim_sgl_RFBW_MHz` | MHz | 75 | Bandwidth of the transmitted signal itself. 5 to 100, at most 33 % of the input rate, not above the synthesis bandwidth. |
+| `pfir_passband_weight` | | 1 | Weight of the pass band in the design of the programmable filter. |
+| `pfir_stopband_weight` | | 1 | Weight of the stop band in the design of the programmable filter. A larger weight on one band buys accuracy there at the cost of the other. |
+
+### `Rx`, `ORx`, `Snf`: the receive paths
+
+`Rx` is the receiver, `ORx` the observation receiver, `Snf` the sniffer receiver. All three take the same keys.
+
+| Key | Unit | Default (`Rx` / `ORx` / `Snf`) | Meaning and range |
+| --- | --- | --- | --- |
+| `output_rate_MHz` | MSPS | 122.88 / 245.76 / 30.72 | Sample rate at the path's output. `Rx` and `Snf`: 20 to 200. `ORx`: 30 to 320, equal to `Tx.input_rate_MHz`, and 1, 2, 4 or 8 times the `Rx` rate (also 16 times the `Snf` rate). |
+| `RFBW_MHz` | MHz | 100 / 200 / 20 | RF bandwidth, 40 % to 82 % of the output rate. `Rx`: 5 to 100. `ORx`: 5 to 240. `Snf`: 5 to 20. |
+| `pfir_passband_weight` | | 1 | Weight of the pass band in the design of the programmable filter. |
+| `pfir_stopband_weight` | | 1 | Weight of the stop band in the design of the programmable filter. |
+| `tia_fc_MHz` | MHz | 0 | Corner of the analog filter. 0 lets the tool choose it from the bandwidth, as the wizard always does. |
+| `profileEnabled` (`Snf` only) | switch | `false` | `true` designs the sniffer path and writes a sniffer section. When `false` the other `Snf` keys are read and ignored. |
+
+### `advanced` and `adv`: the GUI's Advanced panel
+
+| Key | Type | Default | Meaning and range |
+| --- | --- | --- | --- |
+| `advanced` | switch | `false` | `true` applies what is under `adv`. When `false`, `adv` is read and ignored, as in the GUI. |
+| `adv.dec5_enable` | switch | `true` | `true`: the receive paths use the decimate-by-5 chain. `false`: the decimate-by-4 chain. |
+| `adv.Rx.force_pfir`, `adv.ORx.force_pfir`, `adv.Snf.force_pfir` | switch | `false` | `true` forces that path's filter to `pfir_no_of_coefs` taps instead of the count the wizard picks. |
+| `adv.Rx.pfir_no_of_coefs`, `adv.ORx.pfir_no_of_coefs`, `adv.Snf.pfir_no_of_coefs` | whole number | 48 | The forced tap count: 24, 48 or 72. [The driver format](formats.md) refuses a count the device cannot run at the path's rate. |
+
+### `clock`: the device clock
+
+| Key | Type | Default | Meaning and range |
+| --- | --- | --- | --- |
+| `refClkDiv` | whole number | not set | Reference divider of the device's clock PLL: 1, 2 or 4 (anything else: exit status 2). The candidate device clocks are multiplied by it. Not set: 1. |
+| `devClkIndex` | whole number | not set | Which entry of the device clock list to use, counted from 1; the list runs from the highest clock down. Not set: the first entry. A number past the end of the list is an error (exit status 2). |
+| `VCXO_en` | switch | `false` | `true`: the device clock comes from an AD9528 driven by a VCXO, and the list holds only clocks the AD9528 can make. With neither `refClkDiv` nor `devClkIndex` set, the tool does what the wizard does on "Generate" alone and takes the first candidate even when the AD9528 cannot make it; set `refClkDiv` (1 is enough) or `devClkIndex` to choose from the list. |
+| `VCXO_MHz` | MHz | 122.88 | The VCXO's frequency, 50 to 250. Used with `VCXO_en`. |
+
+The device clock list is the device's high-speed digital clock divided by 5 to 156, kept where the result lies
+between 20 and 80 MHz, then multiplied by `refClkDiv`. The tool prints the clock it selected when it writes the
+profile. [The driver format](formats.md) needs a device clock that is a whole number of kHz; when the first entry
+is not one, pick another with `devClkIndex` or `refClkDiv`.
+
+### Other keys
+
+| Key | Meaning |
+| --- | --- |
+| `name` | A label; ignored. |
+| `expect` | What the regression tests expect of a case; ignored by the tool. |
+
+### Example
+
+The LTE 100 MHz Tx / 50 MHz Rx setting with a 122.88 MHz device clock:
+
+```{literalinclude} _static/ref_config.json
+:language: json
+```
+
+`c/tests/cases` holds one file per regression case, among them one for every error the wizard can raise.
+
+## Output
+
+`--out` names the profile text file. With `--stf` (the default for `--format matlab`) the ADC response files
+`<name>_rxadc.txt`, `<name>_orxadc.txt` and, with the sniffer enabled, `<name>_snfadc.txt` are written next to it.
+
+[The two output formats](formats.md) explains `--format`.
+
+## Checking a profile against the target system
+
+A profile sets sample rates, filters and the device's clock PLL. It does not set the JESD204 mode: the number of
+converters (M) and lanes (L) of the Rx, observation and Tx link is fixed by the FPGA design and its device tree,
+and so are the transceivers behind the lanes and the clock chip that supplies the device clock. The wizard does not
+know the system, so it also writes profiles the system cannot run, and the driver's refusal does not always say
+why.
+
+With `--target` the tool compares the generated profile with a description of the system and only writes it when
+it fits:
+
+```
+$ ad9371_pg_cli --config case.json --target targets/adrv9371-zc706.json --out profile.txt
+wrote profile.txt (driver format): Rx 50 MHz at 61.44 MSPS, ORx 100 MHz at 122.88 MSPS, Tx 100 MHz at 122.88 MSPS, device clock 122.88 MHz
+fits target adrv9371-zc706: lane rates Rx 2457.6, ORx 2457.6, Tx 2457.6 Mbps; high-speed clock 4915.2 MHz
+
+$ ad9371_pg_cli --config c/tests/cases/sample_1024_vcxo.json --target targets/adrv9371-zc706.json --out profile.txt
+error: the profile does not fit target adrv9371-zc706; profile.txt was not written
+  the target keeps the sniffer path enabled and the profile has no sniffer section; the AD9371 then needs built-in ADC settings for the ADC clock, and has none for 1024 MHz (it has them for 491, 983, 1228, 1250, 1333, 1474 and 1536 MHz). Enable the sniffer in the configuration
+```
+
+What is checked, with the rules taken from the Mykonos API the driver is built on:
+
+| Check | Rule |
+| --- | --- |
+| Lane rate of each link | sample rate × 20 × M / L must lie within 614.4 and 6144 Mbps, and within what the link's FPGA transceiver runs |
+| Rx against observation | the two lane rates must be whole-number multiples of one another: one serializer clock serves both |
+| High-speed clock | the clock PLL's VCO divided by its VCO divider must be 1, 2, 4 or 8 times the faster of the Rx and observation lane rates, and a whole-number multiple of the Tx lane rate |
+| Device clock | the clock chip must be able to supply it: one of the listed clocks, or the source frequency divided by a whole number up to the maximum divider |
+| Sniffer | where the device tree keeps the sniffer path enabled and the profile has no sniffer section, the ADC clock must be one the device has built-in ADC settings for |
+
+The check models the device and the transceiver family's limits. It does not model the FPGA transceiver's PLL: a
+lane rate inside the limits that the PLL cannot reach from the reference clock passes the check. The lab board
+shows one such gap: its Tx link (QPLL, GTX2) refuses a lane rate of 2048 Mbps. The sniffer rule is taken from the
+API's source and has not been seen to decide a case on hardware; see [Testing](testing.md).
+
+### The target file
+
+```json
+{
+ "name": "adrv9371-zc706",
+ "links": {
+  "rx":  {"M": 4, "L": 2, "max_lane_rate_Mbps": 6600},
+  "orx": {"M": 2, "L": 2, "max_lane_rate_Mbps": 6600},
+  "tx":  {"M": 4, "L": 4, "max_lane_rate_Mbps": 12500}
+ },
+ "sniffer_enabled": true,
+ "device_clock_source_MHz": 1228.8,
+ "device_clock_max_divider": 256
+}
+```
+
+All three links are required. `min_lane_rate_Mbps`, `max_lane_rate_Mbps`, `sniffer_enabled` (default `false`),
+`device_clocks_MHz` (a list), `device_clock_source_MHz` and `device_clock_max_divider` are optional; what is left
+out is not checked. Other keys are ignored, so a file can carry notes on where it came from.
+
+`scripts/read-target.sh` writes this file for a running system:
+
+```sh
+ssh root@<board> sh -s < scripts/read-target.sh > my-board.json
+```
+
+It reads M and L from the device tree properties the driver takes them from (the driver's defaults where a property
+is absent), the transceiver type of each link from the kernel log, the sniffer setting, and the AD9528's frequency
+ahead of its channel dividers. What it cannot read it leaves out and lists under `notes`.
+`targets/adrv9371-zc706.json` is what the lab's ADRV9371 on a ZC706 reported.

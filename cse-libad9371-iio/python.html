@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The package ad9371_pg makes the C library usable from Python. It is a thin layer of ctypes over the library, which is built as a shared library and shipped inside the wheel. It has no dependencies and one wheel per platform serves every Python from 3.9 on." name="description" />
+
+    <title>Python Bindings &#8212; libad9371-iio v0.1.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Wizard Behaviours" href="wizard.html" />
+    <link rel="prev" title="C Reference API" href="c_ref.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libad9371-iio">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="index.html">
+          <div>libad9371-iio</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Python Bindings</a><ul>
+<li><a class="reference internal" href="#installing">Installing</a></li>
+<li><a class="reference internal" href="#example">Example</a></li>
+<li><a class="reference internal" href="#how-it-maps-to-the-c-library">How it maps to the C library</a><ul>
+<li><a class="reference internal" href="#what-is-not-wrapped">What is not wrapped</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#using-a-library-you-built">Using a library you built</a></li>
+<li><a class="reference internal" href="#reference">Reference</a><ul>
+<li><a class="reference internal" href="#profiles">Profiles</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.generate"><code class="docutils literal notranslate"><span class="pre">generate()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.config_from_json"><code class="docutils literal notranslate"><span class="pre">config_from_json()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.format_profile"><code class="docutils literal notranslate"><span class="pre">format_profile()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.write_profile"><code class="docutils literal notranslate"><span class="pre">write_profile()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.parse_profile"><code class="docutils literal notranslate"><span class="pre">parse_profile()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.driver_check"><code class="docutils literal notranslate"><span class="pre">driver_check()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#target-systems">Target systems</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.target_from_json"><code class="docutils literal notranslate"><span class="pre">target_from_json()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.check_target"><code class="docutils literal notranslate"><span class="pre">check_target()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.link_name"><code class="docutils literal notranslate"><span class="pre">link_name()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#the-stages-behind-generate">The stages behind <code class="docutils literal notranslate"><span class="pre">generate</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.solve_datapath"><code class="docutils literal notranslate"><span class="pre">solve_datapath()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.select_clock"><code class="docutils literal notranslate"><span class="pre">select_clock()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ad9528_rates"><code class="docutils literal notranslate"><span class="pre">ad9528_rates()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.design_rx_pfir"><code class="docutils literal notranslate"><span class="pre">design_rx_pfir()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.design_tx_pfir"><code class="docutils literal notranslate"><span class="pre">design_tx_pfir()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.design_adc"><code class="docutils literal notranslate"><span class="pre">design_adc()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.adc_stf"><code class="docutils literal notranslate"><span class="pre">adc_stf()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.adc_response"><code class="docutils literal notranslate"><span class="pre">adc_response()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.arbmag_design"><code class="docutils literal notranslate"><span class="pre">arbmag_design()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.remez_design"><code class="docutils literal notranslate"><span class="pre">remez_design()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#structures">Structures</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Struct"><code class="docutils literal notranslate"><span class="pre">Struct</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Struct.field_names"><code class="docutils literal notranslate"><span class="pre">Struct.field_names()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Struct.to_dict"><code class="docutils literal notranslate"><span class="pre">Struct.to_dict()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Struct.copy"><code class="docutils literal notranslate"><span class="pre">Struct.copy()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.Config"><code class="docutils literal notranslate"><span class="pre">Config</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TxConfig"><code class="docutils literal notranslate"><span class="pre">TxConfig</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.RxConfig"><code class="docutils literal notranslate"><span class="pre">RxConfig</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ClockOptions"><code class="docutils literal notranslate"><span class="pre">ClockOptions</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Profile"><code class="docutils literal notranslate"><span class="pre">Profile</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Datapath"><code class="docutils literal notranslate"><span class="pre">Datapath</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Datapath.ref_clocks_MHz"><code class="docutils literal notranslate"><span class="pre">Datapath.ref_clocks_MHz</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.RxPath"><code class="docutils literal notranslate"><span class="pre">RxPath</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ClockSelection"><code class="docutils literal notranslate"><span class="pre">ClockSelection</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.ClockSelection.candidate_clocks_MHz"><code class="docutils literal notranslate"><span class="pre">ClockSelection.candidate_clocks_MHz</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ClockSelection.possible_clocks_MHz"><code class="docutils literal notranslate"><span class="pre">ClockSelection.possible_clocks_MHz</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.AD9528"><code class="docutils literal notranslate"><span class="pre">AD9528</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.AD9528.settings"><code class="docutils literal notranslate"><span class="pre">AD9528.settings</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.RxPfirInput"><code class="docutils literal notranslate"><span class="pre">RxPfirInput</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.RxPfir"><code class="docutils literal notranslate"><span class="pre">RxPfir</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.RxPfir.coefficients"><code class="docutils literal notranslate"><span class="pre">RxPfir.coefficients</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.RxPfir.adc_response"><code class="docutils literal notranslate"><span class="pre">RxPfir.adc_response</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.TxPfirInput"><code class="docutils literal notranslate"><span class="pre">TxPfirInput</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TxPfir"><code class="docutils literal notranslate"><span class="pre">TxPfir</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.TxPfir.coefficients"><code class="docutils literal notranslate"><span class="pre">TxPfir.coefficients</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.Adc"><code class="docutils literal notranslate"><span class="pre">Adc</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.AdcStf"><code class="docutils literal notranslate"><span class="pre">AdcStf</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.AdcStf.frequencies"><code class="docutils literal notranslate"><span class="pre">AdcStf.frequencies</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.AdcStf.response"><code class="docutils literal notranslate"><span class="pre">AdcStf.response</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.RemezInfo"><code class="docutils literal notranslate"><span class="pre">RemezInfo</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Target"><code class="docutils literal notranslate"><span class="pre">Target</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Target.name"><code class="docutils literal notranslate"><span class="pre">Target.name</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Target.device_clocks_MHz"><code class="docutils literal notranslate"><span class="pre">Target.device_clocks_MHz</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.TargetLink"><code class="docutils literal notranslate"><span class="pre">TargetLink</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TargetReport"><code class="docutils literal notranslate"><span class="pre">TargetReport</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.TargetReport.fits"><code class="docutils literal notranslate"><span class="pre">TargetReport.fits</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TargetReport.problems"><code class="docutils literal notranslate"><span class="pre">TargetReport.problems</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TargetReport.lane_rates_Mbps"><code class="docutils literal notranslate"><span class="pre">TargetReport.lane_rates_Mbps</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.ParsedProfile"><code class="docutils literal notranslate"><span class="pre">ParsedProfile</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ParsedRx"><code class="docutils literal notranslate"><span class="pre">ParsedRx</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.ParsedRx.adc_codes"><code class="docutils literal notranslate"><span class="pre">ParsedRx.adc_codes</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.ParsedTx"><code class="docutils literal notranslate"><span class="pre">ParsedTx</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ParsedFir"><code class="docutils literal notranslate"><span class="pre">ParsedFir</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.ParsedFir.coefficients"><code class="docutils literal notranslate"><span class="pre">ParsedFir.coefficients</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.Complex"><code class="docutils literal notranslate"><span class="pre">Complex</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#enumerations">Enumerations</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Format"><code class="docutils literal notranslate"><span class="pre">Format</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Format.DRIVER"><code class="docutils literal notranslate"><span class="pre">Format.DRIVER</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Format.MATLAB"><code class="docutils literal notranslate"><span class="pre">Format.MATLAB</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.RxMode"><code class="docutils literal notranslate"><span class="pre">RxMode</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.RxMode.RX"><code class="docutils literal notranslate"><span class="pre">RxMode.RX</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.RxMode.ORX"><code class="docutils literal notranslate"><span class="pre">RxMode.ORX</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.Link"><code class="docutils literal notranslate"><span class="pre">Link</span></code></a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Link.RX"><code class="docutils literal notranslate"><span class="pre">Link.RX</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Link.ORX"><code class="docutils literal notranslate"><span class="pre">Link.ORX</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.Link.TX"><code class="docutils literal notranslate"><span class="pre">Link.TX</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ad9371_pg.RxSeen"><code class="docutils literal notranslate"><span class="pre">RxSeen</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.TxSeen"><code class="docutils literal notranslate"><span class="pre">TxSeen</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ClkSeen"><code class="docutils literal notranslate"><span class="pre">ClkSeen</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#exceptions">Exceptions</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.Error"><code class="docutils literal notranslate"><span class="pre">Error</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ArgumentError"><code class="docutils literal notranslate"><span class="pre">ArgumentError</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ConfigError"><code class="docutils literal notranslate"><span class="pre">ConfigError</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.FormatError"><code class="docutils literal notranslate"><span class="pre">FormatError</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.ParseError"><code class="docutils literal notranslate"><span class="pre">ParseError</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.NoConvergenceError"><code class="docutils literal notranslate"><span class="pre">NoConvergenceError</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#the-library">The library</a><ul>
+<li><a class="reference internal" href="#ad9371_pg.load_library"><code class="docutils literal notranslate"><span class="pre">load_library()</span></code></a></li>
+<li><a class="reference internal" href="#ad9371_pg.version"><code class="docutils literal notranslate"><span class="pre">version()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="logo" href="index.html">
+      <img class="only-light" src="_static/logos/libad9371-iio.svg"/>
+      <img class="only-dark" src="_static/logos/libad9371-iio_w.svg"/>
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">Table of Contents</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build_and_install.html">Build and Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Tool</a></li>
+<li class="toctree-l1"><a class="reference internal" href="formats.html">The Two Output Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="c_ref.html">C Reference API</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Python Bindings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wizard.html">Wizard Behaviours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="python-bindings">
+<h1>Python Bindings<a class="headerlink" href="#python-bindings" title="Link to this heading"></a></h1>
+<p>The package <code class="docutils literal notranslate"><span class="pre">ad9371_pg</span></code> makes the C library usable from Python. It is a thin layer of <code class="docutils literal notranslate"><span class="pre">ctypes</span></code> over the library,
+which is built as a shared library and shipped inside the wheel. It has no dependencies and one wheel per platform
+serves every Python from 3.9 on.</p>
+<section id="installing">
+<h2>Installing<a class="headerlink" href="#installing" title="Link to this heading"></a></h2>
+<p>From a checkout, with a C compiler and CMake 3.15 or newer installed:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>.
+</pre></div>
+</div>
+<p>That builds the C library and installs it with the package. The CI workflow builds the same wheels for Linux
+(x86-64, glibc and musl), macOS (arm64) and Windows (x64) and keeps them as artifacts of each run
+(<code class="docutils literal notranslate"><span class="pre">wheels-&lt;os&gt;</span></code>); a wheel installs without a compiler:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>ad9371_pg-0.1.0-py3-none-&lt;platform&gt;.whl
+</pre></div>
+</div>
+<p>The package is not on PyPI.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Generate a profile for the wizard's default settings with a 50 MHz Rx path,</span>
+<span class="sd">check that it fits a system with the ADRV9371 reference design's JESD204 links,</span>
+<span class="sd">and print it."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ad9371_pg</span>
+
+<span class="n">cfg</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">Config</span><span class="p">()</span>                    <span class="c1"># what the wizard's GUI starts with</span>
+<span class="n">cfg</span><span class="o">.</span><span class="n">rx</span><span class="o">.</span><span class="n">output_rate_MHz</span> <span class="o">=</span> <span class="mf">61.44</span>
+<span class="n">cfg</span><span class="o">.</span><span class="n">rx</span><span class="o">.</span><span class="n">RFBW_MHz</span> <span class="o">=</span> <span class="mi">50</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">profile</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">ConfigError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rejected: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>              <span class="c1"># the wizard's own message</span>
+
+<span class="n">target</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">Target</span><span class="p">()</span>
+<span class="n">target</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"my-board"</span>
+<span class="k">for</span> <span class="n">link</span><span class="p">,</span> <span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">L</span><span class="p">)</span> <span class="ow">in</span> <span class="p">{</span><span class="n">ad9371_pg</span><span class="o">.</span><span class="n">Link</span><span class="o">.</span><span class="n">RX</span><span class="p">:</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">Link</span><span class="o">.</span><span class="n">ORX</span><span class="p">:</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">Link</span><span class="o">.</span><span class="n">TX</span><span class="p">:</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">link</span><span class="p">[</span><span class="n">link</span><span class="p">]</span><span class="o">.</span><span class="n">M</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">link</span><span class="p">[</span><span class="n">link</span><span class="p">]</span><span class="o">.</span><span class="n">L</span> <span class="o">=</span> <span class="n">M</span><span class="p">,</span> <span class="n">L</span>
+<span class="n">target</span><span class="o">.</span><span class="n">dev_clk_source_MHz</span> <span class="o">=</span> <span class="mf">1228.8</span>          <span class="c1"># AD9528: 1228.8 MHz divided by 1 to 256</span>
+<span class="n">target</span><span class="o">.</span><span class="n">dev_clk_max_div</span> <span class="o">=</span> <span class="mi">256</span>
+
+<span class="n">report</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">check_target</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="o">.</span><span class="n">fits</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"does not fit: </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">problems</span><span class="p">))</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">format_profile</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>   <span class="c1"># what profile_config takes</span>
+<span class="k">except</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">FormatError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot be written: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The script is run by the package’s tests, and its output must equal that of the <a class="reference internal" href="examples.html"><span class="std std-doc">C example</span></a>.</p>
+<p>A configuration can also come from the JSON the <a class="reference internal" href="cli.html"><span class="std std-doc">command line tool</span></a> reads, as text or as a <code class="docutils literal notranslate"><span class="pre">dict</span></code>, and a
+target from the file <code class="docutils literal notranslate"><span class="pre">scripts/read-target.sh</span></code> records:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">config_from_json</span><span class="p">({</span><span class="s2">"Rx"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"output_rate_MHz"</span><span class="p">:</span> <span class="mf">61.44</span><span class="p">,</span> <span class="s2">"RFBW_MHz"</span><span class="p">:</span> <span class="mi">50</span><span class="p">}})</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">ad9371_pg</span><span class="o">.</span><span class="n">target_from_json</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"targets/adrv9371-zc706.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="how-it-maps-to-the-c-library">
+<h2>How it maps to the C library<a class="headerlink" href="#how-it-maps-to-the-c-library" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Structures</strong> are the C structures, field for field and under the C field names: <code class="docutils literal notranslate"><span class="pre">cfg.rx.RFBW_MHz</span></code> in Python
+is <code class="docutils literal notranslate"><span class="pre">cfg.rx.RFBW_MHz</span></code> in C. What a field means, its unit and its range are documented once, in the
+<a class="reference internal" href="c_ref.html"><span class="std std-doc">C reference</span></a>. Switches are numbers (0 or 1), as in C.</p></li>
+<li><p><strong>Arrays</strong> with a count beside them have a property that gives the used part as a list, for example
+<code class="docutils literal notranslate"><span class="pre">profile.rx.coefficients</span></code> for the <code class="docutils literal notranslate"><span class="pre">n_coefs</span></code> entries of <code class="docutils literal notranslate"><span class="pre">coefs</span></code>.</p></li>
+<li><p><strong>Errors</strong> are exceptions; the message is the text the C function reports.</p></li>
+<li><p><strong>Memory</strong> is Python’s: a profile is copied out of the C library when it is made, and nothing has to be freed.
+A nested structure such as <code class="docutils literal notranslate"><span class="pre">profile.rx</span></code> is a view that keeps its profile alive.</p></li>
+</ul>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>C return code</p></th>
+<th class="head"><p>Exception</p></th>
+<th class="head"><p>Also a</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_ARG</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_pg.ArgumentError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_NOMEM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MemoryError</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_NOCONV</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_pg.NoConvergenceError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ArithmeticError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_CONFIG</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_pg.ConfigError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_FORMAT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_pg.FormatError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AD9371_ERR_PARSE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_pg.ParseError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All of them derive from <code class="docutils literal notranslate"><span class="pre">ad9371_pg.Error</span></code> and carry the return code in <code class="docutils literal notranslate"><span class="pre">code</span></code>. A profile that does not fit a
+target is not an error: <code class="docutils literal notranslate"><span class="pre">check_target</span></code> returns a report whose <code class="docutils literal notranslate"><span class="pre">fits</span></code> is false.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Python class</p></th>
+<th class="head"><p>C structure</p></th>
+<th class="head"><p>Where it comes from</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Config</span></code>, with <code class="docutils literal notranslate"><span class="pre">TxConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">RxConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">ClockOptions</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_user_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_tx_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_rx_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_clock_opts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Config()</span></code>, <code class="docutils literal notranslate"><span class="pre">config_from_json</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Profile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_profile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Datapath</span></code>, <code class="docutils literal notranslate"><span class="pre">RxPath</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_datapath</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_rx_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">solve_datapath</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.dp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ClockSelection</span></code>, <code class="docutils literal notranslate"><span class="pre">AD9528</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_clock_sel</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_ad9528</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">select_clock</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9528_rates</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.clk</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RxPfirInput</span></code>, <code class="docutils literal notranslate"><span class="pre">RxPfir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_rx_pfir_in</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_rx_pfir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">design_rx_pfir</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.rx</span></code>, <code class="docutils literal notranslate"><span class="pre">.orx</span></code>, <code class="docutils literal notranslate"><span class="pre">.snf</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TxPfirInput</span></code>, <code class="docutils literal notranslate"><span class="pre">TxPfir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_tx_pfir_in</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_tx_pfir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">design_tx_pfir</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.tx</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Adc</span></code>, <code class="docutils literal notranslate"><span class="pre">AdcStf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_adc</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_adc_stf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">design_adc</span></code>, <code class="docutils literal notranslate"><span class="pre">adc_stf</span></code>, <code class="docutils literal notranslate"><span class="pre">adc_response</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RemezInfo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_remez_info</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">arbmag_design</span></code>, <code class="docutils literal notranslate"><span class="pre">remez_design</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Target</span></code>, <code class="docutils literal notranslate"><span class="pre">TargetLink</span></code>, <code class="docutils literal notranslate"><span class="pre">TargetReport</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_target</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_target_link</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_target_report</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Target()</span></code>, <code class="docutils literal notranslate"><span class="pre">target_from_json</span></code>, <code class="docutils literal notranslate"><span class="pre">check_target</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ParsedProfile</span></code>, <code class="docutils literal notranslate"><span class="pre">ParsedRx</span></code>, <code class="docutils literal notranslate"><span class="pre">ParsedTx</span></code>, <code class="docutils literal notranslate"><span class="pre">ParsedFir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_parsed_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_tx</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_fir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">parse_profile</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Complex</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ad9371_cplx</span></code></p></td>
+<td><p>values of the ADC responses</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The limits of the headers are constants of the package without their prefix (<code class="docutils literal notranslate"><span class="pre">ad9371_pg.FFTLEN</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ad9371_pg.DRIVER_MAX_BYTES</span></code>), and the enumerations are <code class="docutils literal notranslate"><span class="pre">Format</span></code>, <code class="docutils literal notranslate"><span class="pre">RxMode</span></code>, <code class="docutils literal notranslate"><span class="pre">Link</span></code> and, for the bits a parsed
+profile records, <code class="docutils literal notranslate"><span class="pre">RxSeen</span></code>, <code class="docutils literal notranslate"><span class="pre">TxSeen</span></code> and <code class="docutils literal notranslate"><span class="pre">ClkSeen</span></code>.</p>
+<section id="what-is-not-wrapped">
+<h3>What is not wrapped<a class="headerlink" href="#what-is-not-wrapped" title="Link to this heading"></a></h3>
+<p>The JSON reader and the small numeric helpers of the C library (<code class="docutils literal notranslate"><span class="pre">ad9371_json_*</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_linspace</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ad9371_freqz_whole</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9371_spline</span></code> and so on) have no Python function of their own, because Python has <code class="docutils literal notranslate"><span class="pre">json</span></code>
+and numeric libraries. They can still be called: <code class="docutils literal notranslate"><span class="pre">ad9371_pg.load_library()</span></code> returns the loaded library with the
+argument types of all 39 public functions set.</p>
+<p>The tests compare every structure, constant, enumeration and function signature of the package with the C headers,
+so the two cannot drift apart unnoticed (see <a class="reference internal" href="testing.html"><span class="std std-doc">Testing</span></a>).</p>
+</section>
+</section>
+<section id="using-a-library-you-built">
+<h2>Using a library you built<a class="headerlink" href="#using-a-library-you-built" title="Link to this heading"></a></h2>
+<p>The package looks for the C library in this order: the file named by the environment variable
+<code class="docutils literal notranslate"><span class="pre">AD9371_PG_LIBRARY</span></code>, the file inside the installed package, a library named <code class="docutils literal notranslate"><span class="pre">ad9371_pg</span></code> that the system finds.
+To run the bindings from a checkout against your own build:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>-S<span class="w"> </span>c<span class="w"> </span>-B<span class="w"> </span>build-shared<span class="w"> </span>-DBUILD_SHARED_LIBS<span class="o">=</span>ON<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cmake<span class="w"> </span>--build<span class="w"> </span>build-shared
+<span class="nv">AD9371_PG_LIBRARY</span><span class="o">=</span><span class="nv">$PWD</span>/build-shared/libad9371_pg.so<span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>python<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>python/tests
+</pre></div>
+</div>
+<p>The library must be the same version as the package; another version is refused when it is loaded, because the
+structures would not match.</p>
+</section>
+<section id="reference">
+<h2>Reference<a class="headerlink" href="#reference" title="Link to this heading"></a></h2>
+<section id="profiles">
+<h3>Profiles<a class="headerlink" href="#profiles" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.generate">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.generate" title="Link to this definition"></a></dt>
+<dd><p>Generate a profile from a configuration.</p>
+<p>Does everything the wizard’s “Generate” button and clock controls do:
+checks the configuration, solves the clock tree, selects the device clock,
+designs the programmable filters and the ADC settings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> – the configuration, a <a class="reference internal" href="#ad9371_pg.Config" title="ad9371_pg.Config"><code class="xref py py-class docutils literal notranslate"><span class="pre">Config</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the
+wizard’s defaults</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the profile, a <a class="reference internal" href="#ad9371_pg.Profile" title="ad9371_pg.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Profile</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the wizard would reject the configuration; the
+message is the wizard’s</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for a clock control outside its range</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.NoConvergenceError" title="ad9371_pg.NoConvergenceError"><strong>NoConvergenceError</strong></a> – when a filter design does not converge</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.config_from_json">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">config_from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">document</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.config_from_json" title="Link to this definition"></a></dt>
+<dd><p>Read a configuration from JSON, the form <code class="docutils literal notranslate"><span class="pre">ad9371_pg_cli</span> <span class="pre">--config</span></code> reads.</p>
+<p>A key that is left out keeps its default, so <code class="docutils literal notranslate"><span class="pre">{}</span></code> is the default
+configuration. The keys are described on the command line page of the
+documentation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>document</strong> – the JSON document as str or bytes, or a dict that is
+turned into JSON</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the configuration, a <a class="reference internal" href="#ad9371_pg.Config" title="ad9371_pg.Config"><code class="xref py py-class docutils literal notranslate"><span class="pre">Config</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – when the document is not valid JSON, has an unknown
+key or a value of the wrong type</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.format_profile">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">format_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'driver'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.format_profile" title="Link to this definition"></a></dt>
+<dd><p>Write a profile as text.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>profile</strong> – the profile, from <a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a></p></li>
+<li><p><strong>fmt</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;driver&quot;</span></code> (default) for the file the Linux <code class="docutils literal notranslate"><span class="pre">ad9371</span></code> driver
+loads, <code class="docutils literal notranslate"><span class="pre">&quot;matlab&quot;</span></code> for the file the MATLAB wizard writes; or
+a <a class="reference internal" href="#ad9371_pg.Format" title="ad9371_pg.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the profile text, as str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.FormatError" title="ad9371_pg.FormatError"><strong>FormatError</strong></a> – when the profile cannot be expressed in the driver
+format (a device clock that is not a whole number of
+kHz, a filter the device cannot run, more than 8191 bytes)</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – in the MATLAB format, when the wizard’s own writer
+fails on this profile</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for an unknown format</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.write_profile">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">write_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'driver'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.write_profile" title="Link to this definition"></a></dt>
+<dd><p>Write a profile to a file.</p>
+<p>No file is created when the profile cannot be formatted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>profile</strong> – the profile, from <a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a></p></li>
+<li><p><strong>path</strong> – the file to create or overwrite (str or path-like)</p></li>
+<li><p><strong>fmt</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;driver&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;matlab&quot;</span></code>, or a <a class="reference internal" href="#ad9371_pg.Format" title="ad9371_pg.Format"><code class="xref py py-class docutils literal notranslate"><span class="pre">Format</span></code></a></p></li>
+<li><p><strong>stf</strong> – <code class="docutils literal notranslate"><span class="pre">True</span></code> to also write the ADC response files the wizard
+writes, next to the profile and named after it without its
+extension: <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_rxadc.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_orxadc.txt</span></code> and,
+with the sniffer enabled, <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_snfadc.txt</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code>
+(default) does what the command line tool does: on for the
+MATLAB format, off for the driver format.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.FormatError" title="ad9371_pg.FormatError"><strong>FormatError</strong></a> – as <a class="reference internal" href="#ad9371_pg.format_profile" title="ad9371_pg.format_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">format_profile()</span></code></a></p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – as <a class="reference internal" href="#ad9371_pg.format_profile" title="ad9371_pg.format_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">format_profile()</span></code></a></p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for an unknown format, or when a file cannot be written</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.parse_profile">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">parse_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.parse_profile" title="Link to this definition"></a></dt>
+<dd><p>Read a profile text the way the Linux driver does.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>text</strong> – the profile text, as str or bytes</p></li>
+<li><p><strong>check</strong> – <code class="docutils literal notranslate"><span class="pre">True</span></code> (default) to also require a complete profile the
+device can run, as <a class="reference internal" href="#ad9371_pg.driver_check" title="ad9371_pg.driver_check"><code class="xref py py-func docutils literal notranslate"><span class="pre">driver_check()</span></code></a> does. <code class="docutils literal notranslate"><span class="pre">False</span></code> to
+only learn what the driver would set.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>what the driver would set, a <a class="reference internal" href="#ad9371_pg.ParsedProfile" title="ad9371_pg.ParsedProfile"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParsedProfile</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ParseError" title="ad9371_pg.ParseError"><strong>ParseError</strong></a> – when the driver would refuse the text; the message
+gives the reason and the line number</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.FormatError" title="ad9371_pg.FormatError"><strong>FormatError</strong></a> – with <code class="docutils literal notranslate"><span class="pre">check</span></code>, when the text is accepted but is not
+a complete, loadable profile</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.driver_check">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">driver_check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parsed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.driver_check" title="Link to this definition"></a></dt>
+<dd><p>Decide whether a parsed text is a complete profile the device can run.</p>
+<p>It must fit the driver’s attribute; the clocks, <code class="docutils literal notranslate"><span class="pre">&lt;rx&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;obs&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;tx&gt;</span></code> must be present with every setting read; the filters must have a
+length and gain the device has; each ADC block must hold 16 or 37 values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parsed</strong> – the parsed text, from <a class="reference internal" href="#ad9371_pg.parse_profile" title="ad9371_pg.parse_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_profile()</span></code></a></p></li>
+<li><p><strong>text_length</strong> – the length of the text that was parsed, in bytes</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#ad9371_pg.FormatError" title="ad9371_pg.FormatError"><strong>FormatError</strong></a> – when it is not; the message gives the first reason</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="target-systems">
+<h3>Target systems<a class="headerlink" href="#target-systems" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.target_from_json">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">target_from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">document</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.target_from_json" title="Link to this definition"></a></dt>
+<dd><p>Read the description of a target system from JSON, the form
+<code class="docutils literal notranslate"><span class="pre">ad9371_pg_cli</span> <span class="pre">--target</span></code> reads and <code class="docutils literal notranslate"><span class="pre">scripts/read-target.sh</span></code> records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>document</strong> – the JSON document as str or bytes, or a dict</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the target, a <a class="reference internal" href="#ad9371_pg.Target" title="ad9371_pg.Target"><code class="xref py py-class docutils literal notranslate"><span class="pre">Target</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – when the document is not valid JSON, a required key
+is missing or a value has the wrong type or range</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.check_target">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">check_target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.check_target" title="Link to this definition"></a></dt>
+<dd><p>Compare a profile with the system it is meant for.</p>
+<p>Every rule is checked, so the report lists all reasons and not only the
+first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>profile</strong> – the profile, from <a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a></p></li>
+<li><p><strong>target</strong> – the system, a <a class="reference internal" href="#ad9371_pg.Target" title="ad9371_pg.Target"><code class="xref py py-class docutils literal notranslate"><span class="pre">Target</span></code></a> (see <a class="reference internal" href="#ad9371_pg.target_from_json" title="ad9371_pg.target_from_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">target_from_json()</span></code></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>a <a class="reference internal" href="#ad9371_pg.TargetReport" title="ad9371_pg.TargetReport"><code class="xref py py-class docutils literal notranslate"><span class="pre">TargetReport</span></code></a>; its <code class="docutils literal notranslate"><span class="pre">fits</span></code> says whether the profile
+fits and its <code class="docutils literal notranslate"><span class="pre">problems</span></code> lists the reasons when it does not</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.link_name">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">link_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">link</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.link_name" title="Link to this definition"></a></dt>
+<dd><p>The name of a JESD204 link as the target reports use it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>link</strong> – a <a class="reference internal" href="#ad9371_pg.Link" title="ad9371_pg.Link"><code class="xref py py-class docutils literal notranslate"><span class="pre">Link</span></code></a> or its number</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">&quot;Rx&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ORx&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Tx&quot;</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="the-stages-behind-generate">
+<h3>The stages behind <code class="docutils literal notranslate"><span class="pre">generate</span></code><a class="headerlink" href="#the-stages-behind-generate" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.solve_datapath">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">solve_datapath</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.solve_datapath" title="Link to this definition"></a></dt>
+<dd><p>Solve the clock tree and the filter chains of a configuration: the first
+stage of <a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> – the configuration, a <a class="reference internal" href="#ad9371_pg.Config" title="ad9371_pg.Config"><code class="xref py py-class docutils literal notranslate"><span class="pre">Config</span></code></a></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the solution, a <a class="reference internal" href="#ad9371_pg.Datapath" title="ad9371_pg.Datapath"><code class="xref py py-class docutils literal notranslate"><span class="pre">Datapath</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the wizard would reject the configuration</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.select_clock">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">select_clock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">datapath</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.select_clock" title="Link to this definition"></a></dt>
+<dd><p>Select the device clock for a solved configuration: the second stage of
+<a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>datapath</strong> – the solved datapath, from <a class="reference internal" href="#ad9371_pg.solve_datapath" title="ad9371_pg.solve_datapath"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_datapath()</span></code></a></p></li>
+<li><p><strong>options</strong> – what the user did with the wizard’s clock controls, a
+<a class="reference internal" href="#ad9371_pg.ClockOptions" title="ad9371_pg.ClockOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClockOptions</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the defaults (no VCXO,
+no control touched)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the selection and the lists it was made from, a <a class="reference internal" href="#ad9371_pg.ClockSelection" title="ad9371_pg.ClockSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClockSelection</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when a VCXO is in use and its frequency is outside 50
+to 250 MHz or gives no device clock</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for a reference divider other than 0, 1, 2 or 4, or
+a device clock index past the end of the list</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.ad9528_rates">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ad9528_rates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vcxo_MHz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_clocks_MHz</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.ad9528_rates" title="Link to this definition"></a></dt>
+<dd><p>Find which device clocks an AD9528 can make from a VCXO.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vcxo_MHz</strong> – VCXO frequency in MHz, 50 to 250</p></li>
+<li><p><strong>device_clocks_MHz</strong> – the wanted device clocks in MHz, at most 152</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the clocks that can be made, in the order given, each with the
+first divider setting found: an <a class="reference internal" href="#ad9371_pg.AD9528" title="ad9371_pg.AD9528"><code class="xref py py-class docutils literal notranslate"><span class="pre">AD9528</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the VCXO frequency is out of range or none of
+the clocks can be made</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for more than 152 clocks</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.design_rx_pfir">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">design_rx_pfir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.design_rx_pfir" title="Link to this definition"></a></dt>
+<dd><p>Design the programmable filter of a receive path, with its analog corner
+and ADC settings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> – the path and its place in the clock tree, an <a class="reference internal" href="#ad9371_pg.RxPfirInput" title="ad9371_pg.RxPfirInput"><code class="xref py py-class docutils literal notranslate"><span class="pre">RxPfirInput</span></code></a></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the filter, an <a class="reference internal" href="#ad9371_pg.RxPfir" title="ad9371_pg.RxPfir"><code class="xref py py-class docutils literal notranslate"><span class="pre">RxPfir</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for a decimation other than 1, 2 or 4, or a tap
+count outside 3 to 96</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the bandwidth and rates leave no valid pass and stop band</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.NoConvergenceError" title="ad9371_pg.NoConvergenceError"><strong>NoConvergenceError</strong></a> – when the design does not converge</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.design_tx_pfir">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">design_tx_pfir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.design_tx_pfir" title="Link to this definition"></a></dt>
+<dd><p>Design the programmable filter of the transmit path, with its analog corners.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> – the path and its place in the clock tree, a <a class="reference internal" href="#ad9371_pg.TxPfirInput" title="ad9371_pg.TxPfirInput"><code class="xref py py-class docutils literal notranslate"><span class="pre">TxPfirInput</span></code></a></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the filter, a <a class="reference internal" href="#ad9371_pg.TxPfir" title="ad9371_pg.TxPfir"><code class="xref py py-class docutils literal notranslate"><span class="pre">TxPfir</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for an interpolation other than 1 or 2</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the bandwidth and rate leave no valid pass and stop band</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.NoConvergenceError" title="ad9371_pg.NoConvergenceError"><strong>NoConvergenceError</strong></a> – when the design does not converge</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.design_adc">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">design_adc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">BW</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.design_adc" title="Link to this definition"></a></dt>
+<dd><p>Design the delta-sigma ADC for a clock and a bandwidth.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Fs</strong> – ADC sample clock in Hz, positive</p></li>
+<li><p><strong>BW</strong> – signal bandwidth in Hz, single-sided, positive</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the design and its register codes, an <a class="reference internal" href="#ad9371_pg.Adc" title="ad9371_pg.Adc"><code class="xref py py-class docutils literal notranslate"><span class="pre">Adc</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – when the clock or the bandwidth is not positive</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.adc_stf">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">adc_stf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">adc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.adc_stf" title="Link to this definition"></a></dt>
+<dd><p>Evaluate the signal transfer function of a designed ADC on its coarse grid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>adc</strong> – the design, from <a class="reference internal" href="#ad9371_pg.design_adc" title="ad9371_pg.design_adc"><code class="xref py py-func docutils literal notranslate"><span class="pre">design_adc()</span></code></a></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the transfer function, an <a class="reference internal" href="#ad9371_pg.AdcStf" title="ad9371_pg.AdcStf"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdcStf</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the ADC model is ill-conditioned for these values</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.adc_response">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">adc_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Fp_Hz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fftlen</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8192</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.adc_response" title="Link to this definition"></a></dt>
+<dd><p>Design the ADC of a path and give its response on a fine frequency grid:
+what the wizard’s <code class="docutils literal notranslate"><span class="pre">MykonosADCResponse</span></code> does.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Fp_Hz</strong> – pass band of the path in Hz, single-sided (half the RF bandwidth)</p></li>
+<li><p><strong>Fs</strong> – ADC sample clock in Hz</p></li>
+<li><p><strong>fftlen</strong> – number of frequency points, 8192 by default</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>an <code class="xref py py-class docutils literal notranslate"><span class="pre">AdcResponse</span></code>: the transfer function at <code class="docutils literal notranslate"><span class="pre">fftlen</span></code>
+frequencies 0, Fs / fftlen, … below Fs, those frequencies, the
+37 ADC settings, and the transfer function on the coarse grid</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – when the clock or the bandwidth is not positive</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ConfigError" title="ad9371_pg.ConfigError"><strong>ConfigError</strong></a> – when the ADC model is ill-conditioned for these values</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.arbmag_design">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">arbmag_design</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">F</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">W</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.arbmag_design" title="Link to this definition"></a></dt>
+<dd><p>Design a linear-phase FIR filter the way MATLAB’s
+<code class="docutils literal notranslate"><span class="pre">fdesign.arbmag('N,B,F,A',</span> <span class="pre">...)</span></code> with <code class="docutils literal notranslate"><span class="pre">design(d,</span> <span class="pre">'equiripple')</span></code> does.</p>
+<p>The points describe the wanted response; as in MATLAB the design runs on
+the grid of <code class="docutils literal notranslate"><span class="pre">firpm</span></code> with amplitude and weight interpolated between them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>order</strong> – filter order; the filter has <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code> taps. 1 or more</p></li>
+<li><p><strong>F</strong> – frequencies of the points of all bands in one list, normalised
+so that 1.0 is the Nyquist frequency, strictly ascending, within
+0 to 1; 2 points or more</p></li>
+<li><p><strong>A</strong> – wanted amplitude at each point</p></li>
+<li><p><strong>W</strong> – weight at each point, positive</p></li>
+<li><p><strong>band</strong> – band number of each point, never decreasing</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(taps,</span> <span class="pre">info)</span></code>: the <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code> taps as a list of float, and a
+<a class="reference internal" href="#ad9371_pg.RemezInfo" title="ad9371_pg.RemezInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">RemezInfo</span></code></a> that says how the design ended</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.NoConvergenceError" title="ad9371_pg.NoConvergenceError"><strong>NoConvergenceError</strong></a> – when the exchange does not converge; the
+exception’s <code class="docutils literal notranslate"><span class="pre">taps</span></code> and <code class="docutils literal notranslate"><span class="pre">info</span></code> hold the last iterate</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for an order below 1, fewer than 2 points, lists of
+different lengths or frequencies that are not
+ascending within 0 to 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.remez_design">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">remez_design</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">F</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">W</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.remez_design" title="Link to this definition"></a></dt>
+<dd><p>Design a linear-phase FIR filter by the Remez exchange on a frequency
+grid the caller supplies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>order</strong> – filter order; the filter has <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code> taps. 1 or more</p></li>
+<li><p><strong>F</strong> – the grid: frequencies normalised so that 1.0 is the Nyquist
+frequency, ascending</p></li>
+<li><p><strong>D</strong> – desired amplitude at each grid point</p></li>
+<li><p><strong>W</strong> – weight at each grid point, positive</p></li>
+<li><p><strong>band</strong> – band number of each grid point, never decreasing</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(taps,</span> <span class="pre">info)</span></code>, as <a class="reference internal" href="#ad9371_pg.arbmag_design" title="ad9371_pg.arbmag_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">arbmag_design()</span></code></a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#ad9371_pg.NoConvergenceError" title="ad9371_pg.NoConvergenceError"><strong>NoConvergenceError</strong></a> – when the exchange does not converge</p></li>
+<li><p><a class="reference internal" href="#ad9371_pg.ArgumentError" title="ad9371_pg.ArgumentError"><strong>ArgumentError</strong></a> – for an order below 1, an empty grid or lists of
+different lengths</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="structures">
+<h3>Structures<a class="headerlink" href="#structures" title="Link to this heading"></a></h3>
+<p>Every structure class has the methods of <code class="docutils literal notranslate"><span class="pre">Struct</span></code>:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Struct">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Struct</span></span><a class="headerlink" href="#ad9371_pg.Struct" title="Link to this definition"></a></dt>
+<dd><p>Base class of the mirrored structures.</p>
+<p>The fields are the C structure’s, under the same names: numbers read and
+write as Python numbers, a nested structure or an array is a view of the
+memory of the structure that holds it (a change through the view changes
+the holder, and the view keeps the holder alive).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="ad9371_pg.Struct.field_names">
+<span class="sig-name descname"><span class="pre">field_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Struct.field_names" title="Link to this definition"></a></dt>
+<dd><p>The names of the fields, in the order of the C structure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ad9371_pg.Struct.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Struct.to_dict" title="Link to this definition"></a></dt>
+<dd><p>Copy the structure into plain Python data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict of field name to value; nested structures are dicts,
+arrays are lists (at their full C length), complex values are
+<code class="docutils literal notranslate"><span class="pre">complex</span></code>, text is <code class="docutils literal notranslate"><span class="pre">str</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ad9371_pg.Struct.copy">
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Struct.copy" title="Link to this definition"></a></dt>
+<dd><p>An independent copy of the structure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a new object of the same class</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p>The classes below add the properties listed with them; their fields are those of the C structure named.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Config">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Config" title="Link to this definition"></a></dt>
+<dd><p>A configuration: what the user enters in the wizard (C: <code class="docutils literal notranslate"><span class="pre">ad9371_user_cfg</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">Config()</span></code> holds the defaults of the wizard’s GUI. Keyword arguments set
+top-level fields: <code class="docutils literal notranslate"><span class="pre">Config(advanced=1,</span> <span class="pre">dec5_enable=1)</span></code>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TxConfig">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TxConfig</span></span><a class="headerlink" href="#ad9371_pg.TxConfig" title="Link to this definition"></a></dt>
+<dd><p>The transmit path as the user enters it (C: <code class="docutils literal notranslate"><span class="pre">ad9371_tx_cfg</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxConfig">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxConfig</span></span><a class="headerlink" href="#ad9371_pg.RxConfig" title="Link to this definition"></a></dt>
+<dd><p>One receive path as the user enters it: Rx, ORx or sniffer (C: <code class="docutils literal notranslate"><span class="pre">ad9371_rx_cfg</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ClockOptions">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ClockOptions</span></span><a class="headerlink" href="#ad9371_pg.ClockOptions" title="Link to this definition"></a></dt>
+<dd><p>What the user did with the wizard’s clock controls (C: <code class="docutils literal notranslate"><span class="pre">ad9371_clock_opts</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Profile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Profile</span></span><a class="headerlink" href="#ad9371_pg.Profile" title="Link to this definition"></a></dt>
+<dd><p>A generated profile: the configuration and everything derived from it
+(C: <code class="docutils literal notranslate"><span class="pre">ad9371_profile</span></code>). Made by <a class="reference internal" href="#ad9371_pg.generate" title="ad9371_pg.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a>.</p>
+<p>The object owns its memory; nothing has to be released.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Datapath">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Datapath</span></span><a class="headerlink" href="#ad9371_pg.Datapath" title="Link to this definition"></a></dt>
+<dd><p>The solved clock tree and filter chains (C: <code class="docutils literal notranslate"><span class="pre">ad9371_datapath</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.Datapath.ref_clocks_MHz">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ref_clocks_MHz</span></span><a class="headerlink" href="#ad9371_pg.Datapath.ref_clocks_MHz" title="Link to this definition"></a></dt>
+<dd><p>The candidate reference clocks in MHz: the <code class="docutils literal notranslate"><span class="pre">n_ref_clk</span></code> entries of <code class="docutils literal notranslate"><span class="pre">ref_clk_MHz</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxPath">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxPath</span></span><a class="headerlink" href="#ad9371_pg.RxPath" title="Link to this definition"></a></dt>
+<dd><p>Where one receive path sits in the clock tree (C: <code class="docutils literal notranslate"><span class="pre">ad9371_rx_path</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ClockSelection">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ClockSelection</span></span><a class="headerlink" href="#ad9371_pg.ClockSelection" title="Link to this definition"></a></dt>
+<dd><p>The clock selection of a profile (C: <code class="docutils literal notranslate"><span class="pre">ad9371_clock_sel</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.ClockSelection.candidate_clocks_MHz">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">candidate_clocks_MHz</span></span><a class="headerlink" href="#ad9371_pg.ClockSelection.candidate_clocks_MHz" title="Link to this definition"></a></dt>
+<dd><p>Every candidate device clock in MHz: the <code class="docutils literal notranslate"><span class="pre">n_dev_clk</span></code> entries of <code class="docutils literal notranslate"><span class="pre">dev_clk_MHz</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.ClockSelection.possible_clocks_MHz">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">possible_clocks_MHz</span></span><a class="headerlink" href="#ad9371_pg.ClockSelection.possible_clocks_MHz" title="Link to this definition"></a></dt>
+<dd><p>The device clock list offered to the user, in MHz: the <code class="docutils literal notranslate"><span class="pre">n_possible</span></code>
+entries of <code class="docutils literal notranslate"><span class="pre">possible_MHz</span></code>. <code class="docutils literal notranslate"><span class="pre">ClockOptions.dev_clk_index</span></code> counts into
+it from 1.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.AD9528">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">AD9528</span></span><a class="headerlink" href="#ad9371_pg.AD9528" title="Link to this definition"></a></dt>
+<dd><p>The device clocks an AD9528 can make from a VCXO, with its divider
+settings for each (C: <code class="docutils literal notranslate"><span class="pre">ad9371_ad9528</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.AD9528.settings">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">settings</span></span><a class="headerlink" href="#ad9371_pg.AD9528.settings" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n</span></code> entries as a list of dicts with <code class="docutils literal notranslate"><span class="pre">rate_MHz</span></code>, <code class="docutils literal notranslate"><span class="pre">m1</span></code>, <code class="docutils literal notranslate"><span class="pre">n2</span></code> and <code class="docutils literal notranslate"><span class="pre">out_div</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxPfirInput">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxPfirInput</span></span><a class="headerlink" href="#ad9371_pg.RxPfirInput" title="Link to this definition"></a></dt>
+<dd><p>Input of <a class="reference internal" href="#ad9371_pg.design_rx_pfir" title="ad9371_pg.design_rx_pfir"><code class="xref py py-func docutils literal notranslate"><span class="pre">design_rx_pfir()</span></code></a> (C: <code class="docutils literal notranslate"><span class="pre">ad9371_rx_pfir_in</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxPfir">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxPfir</span></span><a class="headerlink" href="#ad9371_pg.RxPfir" title="Link to this definition"></a></dt>
+<dd><p>The filter, analog corner and ADC settings of one receive path (C: <code class="docutils literal notranslate"><span class="pre">ad9371_rx_pfir</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.RxPfir.coefficients">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><a class="headerlink" href="#ad9371_pg.RxPfir.coefficients" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n_coefs</span></code> coefficients as written to the profile (16-bit signed values).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.RxPfir.adc_response">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">adc_response</span></span><a class="headerlink" href="#ad9371_pg.RxPfir.adc_response" title="Link to this definition"></a></dt>
+<dd><p>The ADC’s signal transfer function at the 8192 frequencies of
+<code class="docutils literal notranslate"><span class="pre">adc_freq</span></code>, as a list of <code class="docutils literal notranslate"><span class="pre">complex</span></code>: what the ADC response files hold.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TxPfirInput">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TxPfirInput</span></span><a class="headerlink" href="#ad9371_pg.TxPfirInput" title="Link to this definition"></a></dt>
+<dd><p>Input of <a class="reference internal" href="#ad9371_pg.design_tx_pfir" title="ad9371_pg.design_tx_pfir"><code class="xref py py-func docutils literal notranslate"><span class="pre">design_tx_pfir()</span></code></a> (C: <code class="docutils literal notranslate"><span class="pre">ad9371_tx_pfir_in</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TxPfir">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TxPfir</span></span><a class="headerlink" href="#ad9371_pg.TxPfir" title="Link to this definition"></a></dt>
+<dd><p>The filter and the analog corners of the transmit path (C: <code class="docutils literal notranslate"><span class="pre">ad9371_tx_pfir</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.TxPfir.coefficients">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><a class="headerlink" href="#ad9371_pg.TxPfir.coefficients" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n_coefs</span></code> coefficients as written to the profile (16-bit signed values).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Adc">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Adc</span></span><a class="headerlink" href="#ad9371_pg.Adc" title="Link to this definition"></a></dt>
+<dd><p>The design of a delta-sigma ADC and its register codes (C: <code class="docutils literal notranslate"><span class="pre">ad9371_adc</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.AdcStf">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">AdcStf</span></span><a class="headerlink" href="#ad9371_pg.AdcStf" title="Link to this definition"></a></dt>
+<dd><p>The signal transfer function of an ADC on its coarse grid (C: <code class="docutils literal notranslate"><span class="pre">ad9371_adc_stf</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.AdcStf.frequencies">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">frequencies</span></span><a class="headerlink" href="#ad9371_pg.AdcStf.frequencies" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n</span></code> frequencies of the grid.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.AdcStf.response">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">response</span></span><a class="headerlink" href="#ad9371_pg.AdcStf.response" title="Link to this definition"></a></dt>
+<dd><p>The transfer function at <a class="reference internal" href="#ad9371_pg.AdcStf.frequencies" title="ad9371_pg.AdcStf.frequencies"><code class="xref py py-attr docutils literal notranslate"><span class="pre">frequencies</span></code></a>, as a list of <code class="docutils literal notranslate"><span class="pre">complex</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RemezInfo">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RemezInfo</span></span><a class="headerlink" href="#ad9371_pg.RemezInfo" title="Link to this definition"></a></dt>
+<dd><p>How an equiripple design ended (C: <code class="docutils literal notranslate"><span class="pre">ad9371_remez_info</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Target">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Target</span></span><a class="headerlink" href="#ad9371_pg.Target" title="Link to this definition"></a></dt>
+<dd><p>The system a profile is for: its JESD204 links and the device clocks it
+can supply (C: <code class="docutils literal notranslate"><span class="pre">ad9371_target</span></code>). The C field <code class="docutils literal notranslate"><span class="pre">name</span></code> reads and writes as
+<code class="docutils literal notranslate"><span class="pre">str</span></code>; <code class="docutils literal notranslate"><span class="pre">link</span></code> is indexed by <a class="reference internal" href="#ad9371_pg.Link" title="ad9371_pg.Link"><code class="xref py py-class docutils literal notranslate"><span class="pre">Link</span></code></a>.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.Target.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#ad9371_pg.Target.name" title="Link to this definition"></a></dt>
+<dd><p>The name of the target, for messages.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.Target.device_clocks_MHz">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_clocks_MHz</span></span><a class="headerlink" href="#ad9371_pg.Target.device_clocks_MHz" title="Link to this definition"></a></dt>
+<dd><p>The device clocks the system supplies as it is, in MHz: the
+<code class="docutils literal notranslate"><span class="pre">n_dev_clk</span></code> entries of <code class="docutils literal notranslate"><span class="pre">dev_clk_MHz</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TargetLink">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TargetLink</span></span><a class="headerlink" href="#ad9371_pg.TargetLink" title="Link to this definition"></a></dt>
+<dd><p>One JESD204 link of a target system (C: <code class="docutils literal notranslate"><span class="pre">ad9371_target_link</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TargetReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TargetReport</span></span><a class="headerlink" href="#ad9371_pg.TargetReport" title="Link to this definition"></a></dt>
+<dd><p>The outcome of <a class="reference internal" href="#ad9371_pg.check_target" title="ad9371_pg.check_target"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_target()</span></code></a> (C: <code class="docutils literal notranslate"><span class="pre">ad9371_target_report</span></code>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.TargetReport.fits">
+<span class="sig-name descname"><span class="pre">fits</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#ad9371_pg.TargetReport.fits" title="Link to this definition"></a></dt>
+<dd><p>True when the profile fits the target</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.TargetReport.problems">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">problems</span></span><a class="headerlink" href="#ad9371_pg.TargetReport.problems" title="Link to this definition"></a></dt>
+<dd><p>One line per reason the profile does not fit; empty when it fits.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.TargetReport.lane_rates_Mbps">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lane_rates_Mbps</span></span><a class="headerlink" href="#ad9371_pg.TargetReport.lane_rates_Mbps" title="Link to this definition"></a></dt>
+<dd><p>The lane rate of each link in Mbps, as a dict with the keys <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">orx</span></code> and <code class="docutils literal notranslate"><span class="pre">tx</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedProfile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ParsedProfile</span></span><a class="headerlink" href="#ad9371_pg.ParsedProfile" title="Link to this definition"></a></dt>
+<dd><p>What the Linux driver would set from a profile text (C:
+<code class="docutils literal notranslate"><span class="pre">ad9371_parsed_profile</span></code>). Made by <a class="reference internal" href="#ad9371_pg.parse_profile" title="ad9371_pg.parse_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_profile()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedRx">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ParsedRx</span></span><a class="headerlink" href="#ad9371_pg.ParsedRx" title="Link to this definition"></a></dt>
+<dd><p>A receive section of a profile text: <code class="docutils literal notranslate"><span class="pre">&lt;rx&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;obs&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;sniffer&gt;</span></code>
+(C: <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_rx</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedRx.adc_codes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">adc_codes</span></span><a class="headerlink" href="#ad9371_pg.ParsedRx.adc_codes" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n_adc</span></code> ADC values read.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedTx">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ParsedTx</span></span><a class="headerlink" href="#ad9371_pg.ParsedTx" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">&lt;tx&gt;</span></code> section of a profile text (C: <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_tx</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedFir">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ParsedFir</span></span><a class="headerlink" href="#ad9371_pg.ParsedFir" title="Link to this definition"></a></dt>
+<dd><p>A filter block of a profile text (C: <code class="docutils literal notranslate"><span class="pre">ad9371_parsed_fir</span></code>).</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ad9371_pg.ParsedFir.coefficients">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><a class="headerlink" href="#ad9371_pg.ParsedFir.coefficients" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">n</span></code> coefficients read.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Complex">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Complex</span></span><a class="headerlink" href="#ad9371_pg.Complex" title="Link to this definition"></a></dt>
+<dd><p>A complex number (C: <code class="docutils literal notranslate"><span class="pre">ad9371_cplx</span></code>). <code class="docutils literal notranslate"><span class="pre">complex(value)</span></code> converts it.</p>
+</dd></dl>
+
+</section>
+<section id="enumerations">
+<h3>Enumerations<a class="headerlink" href="#enumerations" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Format">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Format" title="Link to this definition"></a></dt>
+<dd><p>The two profile file formats (C: <code class="docutils literal notranslate"><span class="pre">ad9371_format</span></code>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.Format.DRIVER">
+<span class="sig-name descname"><span class="pre">DRIVER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#ad9371_pg.Format.DRIVER" title="Link to this definition"></a></dt>
+<dd><p>what the Linux <code class="docutils literal notranslate"><span class="pre">ad9371</span></code> driver loads</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.Format.MATLAB">
+<span class="sig-name descname"><span class="pre">MATLAB</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#ad9371_pg.Format.MATLAB" title="Link to this definition"></a></dt>
+<dd><p>what the MATLAB wizard writes, byte for byte</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxMode">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxMode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.RxMode" title="Link to this definition"></a></dt>
+<dd><p>Which receive filter is designed (C: <code class="docutils literal notranslate"><span class="pre">ad9371_rx_mode</span></code>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.RxMode.RX">
+<span class="sig-name descname"><span class="pre">RX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#ad9371_pg.RxMode.RX" title="Link to this definition"></a></dt>
+<dd><p>the Rx path; also used for the sniffer</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.RxMode.ORX">
+<span class="sig-name descname"><span class="pre">ORX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#ad9371_pg.RxMode.ORX" title="Link to this definition"></a></dt>
+<dd><p>the observation receiver</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.Link">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Link</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Link" title="Link to this definition"></a></dt>
+<dd><p>The JESD204 links of a target (C: <code class="docutils literal notranslate"><span class="pre">ad9371_link_id</span></code>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.Link.RX">
+<span class="sig-name descname"><span class="pre">RX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#ad9371_pg.Link.RX" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.Link.ORX">
+<span class="sig-name descname"><span class="pre">ORX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#ad9371_pg.Link.ORX" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ad9371_pg.Link.TX">
+<span class="sig-name descname"><span class="pre">TX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#ad9371_pg.Link.TX" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.RxSeen">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">RxSeen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.RxSeen" title="Link to this definition"></a></dt>
+<dd><p>Bits of <code class="xref py py-attr docutils literal notranslate"><span class="pre">ParsedRx.seen</span></code>: the settings a profile text gave (C: <code class="docutils literal notranslate"><span class="pre">AD9371_RX_*</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.TxSeen">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">TxSeen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.TxSeen" title="Link to this definition"></a></dt>
+<dd><p>Bits of <code class="xref py py-attr docutils literal notranslate"><span class="pre">ParsedTx.seen</span></code> (C: <code class="docutils literal notranslate"><span class="pre">AD9371_TX_*</span></code>).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ad9371_pg.ClkSeen">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ClkSeen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.ClkSeen" title="Link to this definition"></a></dt>
+<dd><p>Bits of <code class="xref py py-attr docutils literal notranslate"><span class="pre">ParsedProfile.clocks_seen</span></code> (C: <code class="docutils literal notranslate"><span class="pre">AD9371_CLK_*</span></code>).</p>
+</dd></dl>
+
+</section>
+<section id="exceptions">
+<h3>Exceptions<a class="headerlink" href="#exceptions" title="Link to this heading"></a></h3>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.Error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">Error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.Error" title="Link to this definition"></a></dt>
+<dd><p>Base class of the errors the library reports.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>code</strong> – the return code of the C function, one of the <code class="docutils literal notranslate"><span class="pre">ERR_</span></code> constants.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.ArgumentError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ArgumentError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.ArgumentError" title="Link to this definition"></a></dt>
+<dd><p>An argument is unusable: a value outside what the function handles, a
+document that is not valid JSON, an unknown key or a value of the wrong
+type in a configuration, a file that cannot be written.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.ConfigError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ConfigError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.ConfigError" title="Link to this definition"></a></dt>
+<dd><p>The configuration is rejected. The message is the one the MATLAB wizard
+shows for it, or says which design step the values make impossible.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.FormatError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">FormatError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.FormatError" title="Link to this definition"></a></dt>
+<dd><p>The profile cannot be expressed in the requested file format, or a
+profile text is not a complete profile the device can run.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.ParseError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">ParseError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.ParseError" title="Link to this definition"></a></dt>
+<dd><p>A profile text is not what the Linux driver’s parser accepts.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ad9371_pg.NoConvergenceError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">NoConvergenceError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.NoConvergenceError" title="Link to this definition"></a></dt>
+<dd><p>A filter design did not converge.</p>
+</dd></dl>
+
+</section>
+<section id="the-library">
+<h3>The library<a class="headerlink" href="#the-library" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.load_library">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">load_library</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.load_library" title="Link to this definition"></a></dt>
+<dd><p>Load the C library, once, and return it.</p>
+<p>The library is looked for in this order: the file named by the environment
+variable <code class="docutils literal notranslate"><span class="pre">AD9371_PG_LIBRARY</span></code>; the file a wheel puts inside the package;
+a library named <code class="docutils literal notranslate"><span class="pre">ad9371_pg</span></code> the system finds. Every public function of
+the library is an attribute of the returned object and has its argument and
+return types set, so it can be called with the structures of this package.
+The package’s own functions call this when they are first used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the loaded library, a <code class="xref py py-class docutils literal notranslate"><span class="pre">ctypes.CDLL</span></code></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>OSError</strong> – when no library is found or the file cannot be loaded</p></li>
+<li><p><strong>RuntimeError</strong> – when the library is another version than this package</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ad9371_pg.version">
+<span class="sig-prename descclassname"><span class="pre">ad9371_pg.</span></span><span class="sig-name descname"><span class="pre">version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ad9371_pg.version" title="Link to this definition"></a></dt>
+<dd><p>The version of the loaded C library.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the version as str, for example <code class="docutils literal notranslate"><span class="pre">&quot;0.1.0&quot;</span></code>; it equals
+<code class="docutils literal notranslate"><span class="pre">ad9371_pg.__version__</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="c_ref.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">C Reference API</a>
+    <a href="wizard.html" title="Next document (Alt+Shift+RightArrow)" class="next">Wizard Behaviours</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, Analog Devices, Inc.
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

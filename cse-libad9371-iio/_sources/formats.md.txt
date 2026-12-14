@@ -1,0 +1,67 @@
+# The Two Output Formats
+
+The MATLAB wizard writes a profile file that the Linux `ad9371` driver does not load. The driver's parser refuses
+any line it does not know, and the wizard writes two things it does not know: `<clkPllRefClkDiv=...>` and an
+`<AD9528config>` block. The wizard also prints numbers that are not whole through C's `%d`, which MATLAB turns into
+exponent notation (`<clkPllVcoDiv=1.500000e+00>`); the driver reads that line without complaint and takes nothing
+from it, so the divider keeps the value of the profile loaded before.
+
+The tool therefore writes two formats.
+
+| | Driver format (default) | MATLAB format (`--format matlab`) |
+| --- | --- | --- |
+| Purpose | what the Linux driver's `profile_config` attribute takes | the wizard's file, byte for byte |
+| `clkPllRefClkDiv`, `<AD9528config>` | left out | written |
+| `clkPllVcoDiv`, `dacDiv` | `1.5`, `2.5`, `2` | `1.500000e+00`, ` 2` |
+| `deviceClock_kHz` | the clock, when it is a whole number of kHz; otherwise refused (exit status 4) | rounded to the nearest kHz |
+| Values that are not whole numbers of kHz or Hz | refused (exit status 4) | printed in exponent notation |
+| Rx filters with other than 24, 48 or 72 taps; a Tx filter gain other than 0 or 6 dB | refused (exit status 4) | written, or the wizard's own error |
+| An Rx, observation or sniffer filter with more taps than 24 × filter decimation × RHB1 decimation | refused (exit status 4) | written |
+| Longer than 8191 bytes | refused (exit status 4) | written |
+| ADC response files | with `--stf` | written unless `--no-stf` |
+
+## Device clocks that are not a whole number of kHz
+
+The profile file holds the device clock in whole kHz, and two readers need the true figure.
+
+- The driver asks the clock chip for `deviceClock_kHz × 1000` Hz and compares what it gets, cut to whole kHz, with
+  the number in the profile. For 68.2666... MHz the wizard writes 68267 (rounded); the clock chip supplies
+  68266666 Hz, which cuts to 68266, and the driver refuses the profile.
+- The API sets the device's clock PLL from the same number. With 68266 the driver accepts the profile, and the PLL
+  is set for a reference of 68.266 MHz while it is given 68.2666... MHz: the device runs 9.8 parts per million
+  away from the FPGA's clocks.
+
+So neither figure is right, and the driver format refuses such a clock. The second point was seen on the lab's
+ADRV9371 before the refusal was added: with 68266 and with 72282 (72.2823... MHz) the profile loaded, the links
+came up and the loopback was bit-exact over 8192 samples, but the API logged "CLKPLL fractional word is non zero"
+and the driver a deframer status with its interrupt bit set. Every other loaded profile logged neither.
+
+Choose another entry of the device clock list (`clock.devClkIndex`, `clock.refClkDiv`). The wizard's shipped sample
+profile has such a clock (68.2667 MHz): it can be written in the MATLAB format only.
+
+## What "refused" protects against
+
+The driver format is refused rather than written wrong. Each of the refusals is something the device or the driver
+cannot take:
+
+- The device's Rx filters have 24, 48 or 72 taps. The wizard can be made to produce 47 or 71 (a forced tap count on
+  a path that does not decimate).
+- The device computes 24 filter taps per output sample at the rate ahead of RHB1, so a filter can have at most
+  24 × filter decimation × RHB1 decimation taps. The wizard's own choice of tap count respects that; a forced tap
+  count can exceed it. Neither the driver nor the API objects, and the path then delivers constant samples: on the
+  lab's ADRV9371 a forced 72-tap Rx filter at filter decimation 2 with RHB1 off loaded without complaint and gave
+  a dead Rx output. The limit is inferred from that one observation; the wizard's own choice of tap count never
+  exceeds it, and every other profile the board loaded was within it.
+- The device's Tx filter gain is 0 or 6 dB. For one class of settings the wizard arrives at −6 dB, which its own
+  writer cannot express either (see [wizard behaviours](wizard.md)).
+- The driver reads whole numbers. A sample rate that is not a whole number of kHz cannot be given to it.
+- The driver's `profile_config` attribute takes less than 8192 bytes.
+
+## How the driver format is kept honest
+
+Every driver-format text passes two checks inside the library before it is handed out: a model of the driver's
+parser (`ad9371_profile_parse`), written from the parser's behaviour, and a completeness check
+(`ad9371_profile_driver_check`): every setting present, the tap counts and gains ones the device has. The regression
+tests hold the parser model against a list of single changes to a known-good profile (what loads, what loads
+incompletely, what is refused), and the output for six settings against the six example profiles Analog Devices
+publishes for the driver, byte for byte. [Testing](testing.md) describes what a real board did with the output.

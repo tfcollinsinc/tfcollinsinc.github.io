@@ -1,0 +1,50 @@
+# AD9371 Profile Generator
+
+```{image} _static/logos/libad9371-iio.svg
+:class: only-light
+:width: 440px
+:alt: libad9371-iio
+```
+
+```{image} _static/logos/libad9371-iio_w.svg
+:class: only-dark
+:width: 440px
+:alt: libad9371-iio
+```
+
+**libad9371-iio** is a C library and command line tool that generates configuration profiles for the AD9371 and
+AD9375 transceivers. It is a port of the MATLAB *AD937x Filter Wizard*: given the Tx, Rx, observation and sniffer
+sample rates and bandwidths it solves the clocking and filter datapath, designs the programmable FIR filters,
+designs the delta-sigma ADC settings and writes the profile text file.
+
+The library is plain C99 with no external dependencies.
+
+Two things set it apart from the wizard:
+
+- It writes, by default, the file the Linux `ad9371` driver loads. The wizard's own file is not loadable by that
+  driver; `--format matlab` writes it all the same, byte for byte. See [the two output formats](formats.md).
+- It can check a profile against the system it is meant for before writing it, and say why it does not fit. See
+  [the command line tool](cli.md).
+
+:::{caution}
+The port was written without access to a licensed MATLAB. Its output equals MATLAB's, byte for byte, for the seven
+configurations for which MATLAB-made files already existed; what lies outside them has not been compared with
+MATLAB yet. [Testing](testing.md) says exactly what is covered and what is not.
+:::
+
+# Documentation Contents
+
+```{toctree}
+:caption: Table of Contents
+:maxdepth: 2
+
+build_and_install
+cli
+formats
+examples
+c_ref
+python
+wizard
+testing
+license
+```

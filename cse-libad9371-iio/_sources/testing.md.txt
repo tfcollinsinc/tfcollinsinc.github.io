@@ -1,0 +1,264 @@
+# Testing
+
+## What the output is compared with
+
+The reference for a port is the original's output. No licensed MATLAB was available while this port was written,
+so the references are files MATLAB produced earlier:
+
+| Reference | What it pins |
+| --- | --- |
+| The sample shipped with the wizard: `gui/profile.txt`, `gui/profile_rxadc.txt`, `gui/profile_orxadc.txt` | MATLAB-format output for that configuration, byte for byte, including both 8192-line ADC response files |
+| The six AD9371 example profiles Analog Devices publishes for the Linux driver (iio-oscilloscope, pyadi-iio) | Driver-format output for those settings, byte for byte: clock tree, dividers, filter chain, corners, ADC codes, every coefficient |
+
+Together that is 7 configurations, 21 filters (12 distinct designs) and 21 sets of ADC codes, all reproduced
+exactly.
+
+**Not compared with MATLAB**, because no MATLAB output exists for them:
+
+- the sniffer path, the DEC4 chain, forced tap counts, unequal pass and stop weights;
+- the numbers in the error messages (each message's text was matched against the wizard's source mechanically;
+  the values the tests expect in them were worked out by hand from that source);
+- the ADC design's pole-cancellation decision close to its threshold;
+- the one setting for which the wizard's own writer is expected to fail (Tx filter gain 2).
+
+For these the regression tests hold the port against expectations derived from reading the wizard's source, which
+shows the port does what its author understood the wizard to do, not that MATLAB does the same.
+`matlab_regression/` contains the scripts that produce the missing references with a licensed MATLAB
+(`gen_golden.m`, `ad9371_export_adc_sweep.m`); `ctest` compares against their output as soon as it exists in
+`c/tests/golden` and `c/tests/fixtures`. The scripts themselves have not been run yet.
+
+## Regression tests (`ctest`)
+
+```sh
+cmake -S c -B build && cmake --build build && ctest --test-dir build
+```
+
+| Tests | What they check |
+| --- | --- |
+| `remez_*` | the Parks-McClellan kernel on fixed designs |
+| `refcase_*` | datapath, clocks, AD9528 dividers, corners, ADC codes, tap counts, gains and every coefficient against the seven existing profiles |
+| `adcresp_wizard_sample_*`, `profile_matlab_wizard_sample` | the wizard's shipped sample, byte for byte (need the submodule) |
+| `driver_form_*` | driver-format output: equal to the six public profiles byte for byte, taken by the parser model, complete |
+| `parse_rules` | the parser model: single changes to a good profile that must load, load incompletely or be refused; the 8191-byte limit |
+| `case_*` | one per file in `c/tests/cases`: accepted configurations (with the lines they must contain) and one per error message of the wizard |
+| `target_check` | the fit check: lane rates, clock relations, device clock and sniffer rule, with expectations worked out by hand |
+| `cli_*` | the tool: every exit status, both formats, `--stf`, `--target` |
+| `install_consume` | the installed package, used from a separate CMake project |
+| `docs_*` | the documentation's example program runs, its help text is the tool's, its example configuration fits the recorded board |
+
+The CI workflow runs them on Linux (GCC), Windows (MSVC) and macOS (Clang), under AddressSanitizer and
+UndefinedBehaviorSanitizer, and without the wizard submodule.
+
+## Hardware tests (`tests/hardware`)
+
+A pytest suite loads the generated profiles on a real board: an ADRV9371 on a ZC706 in the lab, reserved and
+booted through labgrid (`scripts/hw/hw-run.sh zc706 <out>`; workflow `hw-test.yml`, dispatched or weekly).
+
+Before anything is written, the board is asked how it is configured (`scripts/read-target.sh`) and the library
+says which profiles can run there. A profile that cannot is not written to the board. For the others,
+`tests/hardware/boards.json` records what the board must do:
+
+load
+: the driver accepts the profile; the radio is on; the clock, Rx and Tx PLLs are locked; every JESD204 link is in
+  DATA; the Rx, observation and Tx sample rates and bandwidths read back as the profile has them; the drivers logged
+  nothing but the line that reports success, and the log was read whole; Rx and the observation receiver (the sniffer input too, when the profile has a sniffer section)
+  deliver samples that are not constant.
+
+loopback
+: with the device's digital loopback on, a different QPSK block sent on each Tx channel comes back bit for bit on
+  the observation receiver and, where Rx runs at the Tx rate, on both Rx channels.
+
+reject
+: a tripwire: a profile the library rules out, written all the same. The driver must refuse it, the kernel log
+  must hold the complaint recorded for it, the board must keep answering, and the baseline profile must load
+  afterwards.
+
+RF response
+: for a few cases, on a board whose Tx output is connected to an Rx input: the response of the receive chain and
+  of the transmit chain, measured with a tone ([below](#the-response-at-rf-2026-12-12)). The pass band must be
+  flat and the stop band down by what `boards.json` records; the pass band must agree with what the filters
+  written in the profile predict, and the stop band must not lie above it.
+
+Every case starts from the board's baseline profile, because what the driver does with a profile depends on what
+it was running before. The first test loads a profile Analog Devices ships for the board (the control): if that
+one does not load cleanly, the board is at fault, not the generator.
+
+The expectations were not written by hand. `hw-run.sh --look` reads what the board reports without loading
+anything; `--survey` loads every profile, including the ones the library rules out, records what happens and
+proposes the entries. Where board and library disagree the survey reports a finding instead of an expectation.
+`--rf` does the same for the RF check: it listens for other transmitters with the Tx silent, finds which Tx
+output reaches which receive input and how strongly, sweeps a few profiles and proposes their limits.
+
+### What the board did (2026-12-03)
+
+Kuiper 2023_R2_P1, kernel 6.1.70, HDL `hdl_2023_r2`, AD9371 revision 3 with firmware 5.2.2; links Rx M=4 L=2,
+observation M=2 L=2, Tx M=4 L=4; device clock from an AD9528. `tests/hardware/evidence/survey-zc706.json` is the
+survey's record: every profile, what the library said about it and what the board did, with the kernel log.
+
+| | Profiles |
+| --- | --- |
+| Given to the board by the survey | 40: the 28 regression cases that give a driver-format profile and twelve more (ten at a 122.88 MHz device clock, two tripwires) |
+| Load cleanly | 36, among them three with a sniffer section, the DEC4 chain, forced 24-tap filters, unequal weights, VCXO clocking and device clocks of 61.44, 76.8, 122.88, 153.6 and 307.2 MHz; lane rates from 1228.8 to 6144 Mbps |
+| Loopback bit-exact, samples unchanged | all 36 into the observation receiver; into Rx for the 3 where Rx runs at the Tx rate |
+| Refused, and ruled out by the library | 4 |
+| Loaded although the library ruled them out, or refused although it did not | 0 |
+
+Three of the four refusals are the tripwires:
+
+- A device clock the AD9528 cannot supply, 98.304 MHz: "Requesting device clock 98304000 failed got 94523077".
+  This is the fit check's device clock rule in the board's own words.
+- Lane rates of 7372.8 and 6400 Mbps, above the AD9371's 6144 Mbps: "set REFCLK to device/link rate 184320000 Hz
+  failed", "set lane rate 7372800 kHz failed" (and the same for 6400000 kHz). The FPGA's JESD204 link layer
+  refuses these before the AD9371 is asked, so they show that the board stops such a profile, not that the
+  device's own limit is where the fit check puts it.
+
+The fourth was ruled out by the sniffer rule alone and refused by the FPGA's Tx link layer for a reason the
+library does not model ("set REFCLK to device/link rate 92160000 Hz failed"), so it shows nothing about the
+sniffer rule.
+
+The judged suite then ran three times in a row and passed each time (36 loads, 3 tripwires and the control per
+run). It allows a load one more try, and says so when it uses it: 4 of the 108 first tries logged a framer status
+with the "lane FIFO pointer delta has changed" bit set (`framerStatus (0x7E)`, twice on the Rx framer and twice on
+the observation framer) and loaded cleanly on the second try. They were four different profiles, none of them twice,
+so this looks like the link's start-up on this board and not like something a profile does; it was not looked into
+further.
+
+A first survey, a day earlier, changed the library in two places. A forced 72-tap Rx filter loaded and left the Rx
+path dead, and two profiles whose device clock is not a whole number of kHz loaded with a clock PLL warning in the
+kernel log, which the suite's log check then missed. The driver format now refuses both kinds (see
+[the two output formats](formats.md)), and the log check now fails a load on any driver line other than the
+success line.
+
+The suite ran again on 2026-12-12, three times, from the workflow on the lab runner: every load, loopback and
+tripwire as recorded. In 120 first tries one load needed its second (`snf_on_307`, an observation framer status,
+as above).
+
+### The response at RF (2026-12-12)
+
+On this board Tx1 is connected to Rx1 and Tx2 to Rx2: a tone sent with no Tx attenuation arrives 1.4 dB below
+full scale, follows the attenuation dB for dB, and is more than 70 dB weaker on the other pairing. That is enough
+to measure the filters through the analog part of the chip without an instrument.
+
+Receive chain
+: Tx sends one tone and stays as it is; only the Rx LO moves, which puts the tone anywhere relative to the
+  receiver's band. The RF frequency never changes, so the connection weighs every point alike and the level
+  against the LO offset is the response of the analog filter, the ADC, the decimation filters and the profile's
+  FIR filter together. A tone outside the output band comes back folded into it, attenuated by the stop band;
+  the sweep covers the pass band and the two nearest bands on either side that fold back onto it.
+
+Transmit chain
+: the tone moves across the Tx band and the Rx LO follows, so it always arrives at the same place in the
+  receiver's band. The images the interpolation leaves one input rate away are measured with the Rx LO on them.
+  The connection is part of this reading and can tilt it across the band; a baseband filter treats both sides
+  of the LO alike, so the pass band is judged on the mean of the two sides, which a tilt does not enter.
+
+What each chain should do is worked out from the profile text alone (`tests/hardware/ad9371_rf.py`: the
+coefficients written in it, the device's fixed filters, and the analog corners it sets), not by the library.
+
+| Profile | Chain | Pass band varies by | Furthest from prediction | Strongest in stop band | Predicted there |
+| --- | --- | --- | --- | --- | --- |
+| Analog Devices' own (the control) | Rx 122.88 MSPS, 100 MHz | 0.54 dB | 0.36 dB | -72.9 dB | -77.0 dB |
+| | Tx 122.88 MSPS, 100 MHz | 0.50 dB | 0.14 dB | -66.5 dB | -66.8 dB |
+| `hw_tx245_rx122_orx245` | Rx 122.88 MSPS, 100 MHz | 0.54 dB | 0.36 dB | -74.0 dB | -77.0 dB |
+| | Tx 245.76 MSPS, 200 MHz | 1.14 dB | 0.45 dB | -67.5 dB | -66.9 dB |
+| `hw_tx122_rx30_orx122` | Rx 30.72 MSPS, 25 MHz, 72 taps, decimating by 4 | 0.18 dB | 0.12 dB | -58.3 dB | -58.0 dB |
+| | Tx 122.88 MSPS, 100 MHz | 0.49 dB | 0.14 dB | -65.8 dB | -66.8 dB |
+| `hw_tx61_rx61_orx61` | Rx 61.44 MSPS, 50 MHz | 0.27 dB | 0.22 dB | -73.1 dB | -88.6 dB |
+| | Tx 61.44 MSPS, 50 MHz, filter interpolating by 2 | 0.16 dB | 0.06 dB | -61.7 dB | -62.1 dB |
+| `hw_tx245_rx122_orx245_dec4` | Rx on the DEC4 chain | 0.49 dB | 0.45 dB | -72.8 dB | -67.0 dB |
+| | Tx 245.76 MSPS, 200 MHz | 1.12 dB | 0.44 dB | -64.9 dB | -66.9 dB |
+| `adv_force_rx24` | Rx with a forced 24-tap filter | 0.56 dB | 0.36 dB | -43.7 dB | -42.9 dB |
+| | Tx 245.76 MSPS, 200 MHz | 1.13 dB | 0.44 dB | -68.2 dB | -66.9 dB |
+
+(`tests/hardware/evidence/rf-survey-zc706.json`, Tx LO 3000 MHz.)
+
+The measurement sees 81 to 91 dB below the pass band, so a reading in the low -70s is near its floor (the
+61.44 MSPS Rx filter is better than this can show). Where the stop band is well above the floor it comes out
+where the coefficients put it: the 24-tap filter's weak stop band (43 dB) and the 72-tap filter's (58 dB) within
+1 dB, the Tx images within 2 dB. The pass bands, including the roll-off at the band edge, lie within 0.5 dB of
+the prediction everywhere.
+
+The generated profile with the rates of Analog Devices' own measures the same as theirs.
+
+On the DEC4 chain the board rejects more than predicted: 196 MHz from the LO, where that chain's digital
+filters leave 67 dB, 76 to 81 dB were measured. The prediction knows the analog part as the single pole the
+profile sets, and the device does more out there. A stop band deeper than predicted is therefore not counted
+against a profile; one that is shallower is.
+
+#### Other people's signals
+
+The first version of this check was made with the Tx LO at 2500 MHz, where the board's Tx LO starts. It passed
+when first run on the board and then failed in the workflow's run: a Tx image of the 61.44 MSPS profile read 42 dB down instead
+of 62. The cause was not the profile. With that LO those images are read at 2440 to 2464 MHz, and the receiver
+hears the lab's Wi-Fi there (2452 to 2472 MHz, 35 dB above its own noise, in bursts, with the Tx silent). A
+burst during a reading was taken for the image.
+
+Two things follow from it:
+
+- The check is made with the Tx LO at 3000 MHz. The survey listens with the Tx silent before it measures and
+  proposes nothing where it hears somebody in what the sweeps listen to; on this board it heard nobody between
+  2645 and 3359 MHz, and the Wi-Fi from 2300 to 2570 MHz. The offline tests refuse a recorded check whose sweeps
+  would listen in the 2.4 GHz or 5 GHz bands.
+- A reading that does not stand out of what lies beside it is not a tone. Such a reading is taken again, up to
+  three times, and if it stays the check fails saying that something else transmits there, not that the filter
+  leaks.
+
+That the check notices a wrong filter was tried on the board: with the Rx filter of a generated profile replaced
+by a single tap, the receive check fails (what should be suppressed is only 3.4 dB down, the pass band varies by
+1.34 dB), and so does the transmit check, which reads the Tx through that receiver; with the Tx filter replaced,
+the transmit check fails (the pass band varies by 2.90 dB and lies 2.28 dB from the prediction) while the
+receive check still passes.
+
+The survey and three judged runs after it agree to 0.05 dB in the pass band and to 1.5 dB in the stop band,
+where the readings are near the floor; no reading had to be taken twice.
+
+### What this does and does not show
+
+A clean load shows that the profile is well-formed, complete and self-consistent as far as the driver, the device's
+firmware and the JESD204 links check: clock tree, dividers, rates, filter sizes, ADC settings accepted by the
+tuner. The loopback shows that samples pass through the framers and deframer under the profile.
+
+The RF check shows, for the five profiles it covers, that the Rx and Tx filters the library designed give a flat
+pass band and the predicted stop band through the real analog path, which is what the design is for: the filters
+compensate the analog roll-off, and the measured pass bands are flat to about 0.6 dB for Rx and 1.1 dB for Tx.
+
+It does not show:
+
+- the same for the other 31 profiles that load, for the observation receiver or the sniffer input (on its own LO
+  the observation receiver delivered only zeros on this board, and its inputs may not be connected), or for the
+  second channel;
+- that the ADC settings are the best ones: a wrong ADC setting would have to bend the pass band or lift the noise
+  to be seen here. Noise, linearity and spurious performance are not measured;
+- stop bands deeper than about 75 dB, and anything of the Tx beyond its nearest image;
+- absolute levels: every figure is relative to the chain's own pass band;
+- anything at another carrier frequency than 3000 MHz.
+
+The board's JESD204 mode is one of many. The fit check's rules were confirmed where this board could confirm them;
+the sniffer rule and the limits of other FPGA transceivers were not.
+
+### Offline tests
+
+`pytest tests/hardware` without a board runs the suite's own logic (CI does, on every push): reading profiles, an
+independent model of what the driver's parser takes, the verdict and retry logic, the survey's proposal, the arithmetic of the RF check (reading a tone's level out of samples, the response a profile predicts, how a sweep is judged),
+`scripts/read-target.sh` against made-up device trees, and that the recorded board description and the recorded
+expectations agree. The board tests skip there.
+
+## Python package (`python/tests`)
+
+```sh
+pip install . pytest && pytest python/tests
+```
+
+| Tests | What they check |
+| --- | --- |
+| `test_matches_headers.py` | every structure (fields, types, order, array sizes), constant, enumeration and function signature of the package equals what the C headers declare, read as text; all 39 public functions are bound |
+| `test_api.py` | every case of `c/tests/cases` run through the bindings meets what the case expects, as `ctest` requires of the C library; each stage called alone reproduces what `generate` computed; the target check; the documented example |
+| `test_loading.py` | importing the package does not need the C library; a missing or foreign library is reported with what to do |
+
+A `ctypes` structure that differs from the C structure does not fail, it reads the wrong memory, which is why the
+first file exists. It was checked by breaking the bindings on purpose (a wrong field type, two fields swapped,
+array dimensions transposed, a wrong flag value, a wrong and a missing argument): each was caught.
+
+CI builds the wheels with cibuildwheel on Linux (manylinux and musllinux containers), macOS and Windows, installs
+each into a fresh environment and runs these tests there; it also builds the source distribution and tests it on
+Python 3.9, and runs `ctest` with the library built shared on the three systems.

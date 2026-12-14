@@ -1,0 +1,273 @@
+# Python Bindings
+
+The package `ad9371_pg` makes the C library usable from Python. It is a thin layer of `ctypes` over the library,
+which is built as a shared library and shipped inside the wheel. It has no dependencies and one wheel per platform
+serves every Python from 3.9 on.
+
+## Installing
+
+From a checkout, with a C compiler and CMake 3.15 or newer installed:
+
+```sh
+pip install .
+```
+
+That builds the C library and installs it with the package. The CI workflow builds the same wheels for Linux
+(x86-64, glibc and musl), macOS (arm64) and Windows (x64) and keeps them as artifacts of each run
+(`wheels-<os>`); a wheel installs without a compiler:
+
+```sh
+pip install ad9371_pg-0.1.0-py3-none-<platform>.whl
+```
+
+The package is not on PyPI.
+
+## Example
+
+```{literalinclude} _static/example.py
+:language: python
+```
+
+The script is run by the package's tests, and its output must equal that of the [C example](examples.md).
+
+A configuration can also come from the JSON the [command line tool](cli.md) reads, as text or as a `dict`, and a
+target from the file `scripts/read-target.sh` records:
+
+```python
+cfg = ad9371_pg.config_from_json({"Rx": {"output_rate_MHz": 61.44, "RFBW_MHz": 50}})
+target = ad9371_pg.target_from_json(open("targets/adrv9371-zc706.json").read())
+```
+
+## How it maps to the C library
+
+- **Structures** are the C structures, field for field and under the C field names: `cfg.rx.RFBW_MHz` in Python
+  is `cfg.rx.RFBW_MHz` in C. What a field means, its unit and its range are documented once, in the
+  [C reference](c_ref.md). Switches are numbers (0 or 1), as in C.
+- **Arrays** with a count beside them have a property that gives the used part as a list, for example
+  `profile.rx.coefficients` for the `n_coefs` entries of `coefs`.
+- **Errors** are exceptions; the message is the text the C function reports.
+- **Memory** is Python's: a profile is copied out of the C library when it is made, and nothing has to be freed.
+  A nested structure such as `profile.rx` is a view that keeps its profile alive.
+
+| C return code | Exception | Also a |
+| --- | --- | --- |
+| `AD9371_ERR_ARG` | `ad9371_pg.ArgumentError` | `ValueError` |
+| `AD9371_ERR_NOMEM` | `MemoryError` | |
+| `AD9371_ERR_NOCONV` | `ad9371_pg.NoConvergenceError` | `ArithmeticError` |
+| `AD9371_ERR_CONFIG` | `ad9371_pg.ConfigError` | `ValueError` |
+| `AD9371_ERR_FORMAT` | `ad9371_pg.FormatError` | `ValueError` |
+| `AD9371_ERR_PARSE` | `ad9371_pg.ParseError` | `ValueError` |
+
+All of them derive from `ad9371_pg.Error` and carry the return code in `code`. A profile that does not fit a
+target is not an error: `check_target` returns a report whose `fits` is false.
+
+| Python class | C structure | Where it comes from |
+| --- | --- | --- |
+| `Config`, with `TxConfig`, `RxConfig`, `ClockOptions` | `ad9371_user_cfg`, `ad9371_tx_cfg`, `ad9371_rx_cfg`, `ad9371_clock_opts` | `Config()`, `config_from_json` |
+| `Profile` | `ad9371_profile` | `generate` |
+| `Datapath`, `RxPath` | `ad9371_datapath`, `ad9371_rx_path` | `solve_datapath`, `Profile.dp` |
+| `ClockSelection`, `AD9528` | `ad9371_clock_sel`, `ad9371_ad9528` | `select_clock`, `ad9528_rates`, `Profile.clk` |
+| `RxPfirInput`, `RxPfir` | `ad9371_rx_pfir_in`, `ad9371_rx_pfir` | `design_rx_pfir`, `Profile.rx`, `.orx`, `.snf` |
+| `TxPfirInput`, `TxPfir` | `ad9371_tx_pfir_in`, `ad9371_tx_pfir` | `design_tx_pfir`, `Profile.tx` |
+| `Adc`, `AdcStf` | `ad9371_adc`, `ad9371_adc_stf` | `design_adc`, `adc_stf`, `adc_response` |
+| `RemezInfo` | `ad9371_remez_info` | `arbmag_design`, `remez_design` |
+| `Target`, `TargetLink`, `TargetReport` | `ad9371_target`, `ad9371_target_link`, `ad9371_target_report` | `Target()`, `target_from_json`, `check_target` |
+| `ParsedProfile`, `ParsedRx`, `ParsedTx`, `ParsedFir` | `ad9371_parsed_profile`, `ad9371_parsed_rx`, `ad9371_parsed_tx`, `ad9371_parsed_fir` | `parse_profile` |
+| `Complex` | `ad9371_cplx` | values of the ADC responses |
+
+The limits of the headers are constants of the package without their prefix (`ad9371_pg.FFTLEN`,
+`ad9371_pg.DRIVER_MAX_BYTES`), and the enumerations are `Format`, `RxMode`, `Link` and, for the bits a parsed
+profile records, `RxSeen`, `TxSeen` and `ClkSeen`.
+
+### What is not wrapped
+
+The JSON reader and the small numeric helpers of the C library (`ad9371_json_*`, `ad9371_linspace`,
+`ad9371_freqz_whole`, `ad9371_spline` and so on) have no Python function of their own, because Python has `json`
+and numeric libraries. They can still be called: `ad9371_pg.load_library()` returns the loaded library with the
+argument types of all 39 public functions set.
+
+The tests compare every structure, constant, enumeration and function signature of the package with the C headers,
+so the two cannot drift apart unnoticed (see [Testing](testing.md)).
+
+## Using a library you built
+
+The package looks for the C library in this order: the file named by the environment variable
+`AD9371_PG_LIBRARY`, the file inside the installed package, a library named `ad9371_pg` that the system finds.
+To run the bindings from a checkout against your own build:
+
+```sh
+cmake -S c -B build-shared -DBUILD_SHARED_LIBS=ON && cmake --build build-shared
+AD9371_PG_LIBRARY=$PWD/build-shared/libad9371_pg.so PYTHONPATH=python python -m pytest python/tests
+```
+
+The library must be the same version as the package; another version is refused when it is loaded, because the
+structures would not match.
+
+## Reference
+
+### Profiles
+
+```{eval-rst}
+.. autofunction:: ad9371_pg.generate
+
+.. autofunction:: ad9371_pg.config_from_json
+
+.. autofunction:: ad9371_pg.format_profile
+
+.. autofunction:: ad9371_pg.write_profile
+
+.. autofunction:: ad9371_pg.parse_profile
+
+.. autofunction:: ad9371_pg.driver_check
+```
+
+### Target systems
+
+```{eval-rst}
+.. autofunction:: ad9371_pg.target_from_json
+
+.. autofunction:: ad9371_pg.check_target
+
+.. autofunction:: ad9371_pg.link_name
+```
+
+### The stages behind `generate`
+
+```{eval-rst}
+.. autofunction:: ad9371_pg.solve_datapath
+
+.. autofunction:: ad9371_pg.select_clock
+
+.. autofunction:: ad9371_pg.ad9528_rates
+
+.. autofunction:: ad9371_pg.design_rx_pfir
+
+.. autofunction:: ad9371_pg.design_tx_pfir
+
+.. autofunction:: ad9371_pg.design_adc
+
+.. autofunction:: ad9371_pg.adc_stf
+
+.. autofunction:: ad9371_pg.adc_response
+
+.. autofunction:: ad9371_pg.arbmag_design
+
+.. autofunction:: ad9371_pg.remez_design
+```
+
+### Structures
+
+Every structure class has the methods of `Struct`:
+
+```{eval-rst}
+.. autoclass:: ad9371_pg.Struct
+    :members: field_names, to_dict, copy
+```
+
+The classes below add the properties listed with them; their fields are those of the C structure named.
+
+```{eval-rst}
+.. autoclass:: ad9371_pg.Config
+
+.. autoclass:: ad9371_pg.TxConfig
+
+.. autoclass:: ad9371_pg.RxConfig
+
+.. autoclass:: ad9371_pg.ClockOptions
+
+.. autoclass:: ad9371_pg.Profile
+
+.. autoclass:: ad9371_pg.Datapath
+    :members: ref_clocks_MHz
+
+.. autoclass:: ad9371_pg.RxPath
+
+.. autoclass:: ad9371_pg.ClockSelection
+    :members: candidate_clocks_MHz, possible_clocks_MHz
+
+.. autoclass:: ad9371_pg.AD9528
+    :members: settings
+
+.. autoclass:: ad9371_pg.RxPfirInput
+
+.. autoclass:: ad9371_pg.RxPfir
+    :members: coefficients, adc_response
+
+.. autoclass:: ad9371_pg.TxPfirInput
+
+.. autoclass:: ad9371_pg.TxPfir
+    :members: coefficients
+
+.. autoclass:: ad9371_pg.Adc
+
+.. autoclass:: ad9371_pg.AdcStf
+    :members: frequencies, response
+
+.. autoclass:: ad9371_pg.RemezInfo
+
+.. autoclass:: ad9371_pg.Target
+    :members: name, device_clocks_MHz
+
+.. autoclass:: ad9371_pg.TargetLink
+
+.. autoclass:: ad9371_pg.TargetReport
+    :members: fits, problems, lane_rates_Mbps
+
+.. autoclass:: ad9371_pg.ParsedProfile
+
+.. autoclass:: ad9371_pg.ParsedRx
+    :members: adc_codes
+
+.. autoclass:: ad9371_pg.ParsedTx
+
+.. autoclass:: ad9371_pg.ParsedFir
+    :members: coefficients
+
+.. autoclass:: ad9371_pg.Complex
+```
+
+### Enumerations
+
+```{eval-rst}
+.. autoclass:: ad9371_pg.Format
+    :members:
+    :undoc-members:
+
+.. autoclass:: ad9371_pg.RxMode
+    :members:
+    :undoc-members:
+
+.. autoclass:: ad9371_pg.Link
+    :members:
+    :undoc-members:
+
+.. autoclass:: ad9371_pg.RxSeen
+
+.. autoclass:: ad9371_pg.TxSeen
+
+.. autoclass:: ad9371_pg.ClkSeen
+```
+
+### Exceptions
+
+```{eval-rst}
+.. autoexception:: ad9371_pg.Error
+
+.. autoexception:: ad9371_pg.ArgumentError
+
+.. autoexception:: ad9371_pg.ConfigError
+
+.. autoexception:: ad9371_pg.FormatError
+
+.. autoexception:: ad9371_pg.ParseError
+
+.. autoexception:: ad9371_pg.NoConvergenceError
+```
+
+### The library
+
+```{eval-rst}
+.. autofunction:: ad9371_pg.load_library
+
+.. autofunction:: ad9371_pg.version
+```
