@@ -89,6 +89,49 @@ proposes the entries. Where board and library disagree the survey reports a find
 `--rf` does the same for the RF check: it listens for other transmitters with the Tx silent, finds which Tx
 output reaches which receive input and how strongly, sweeps a few profiles and proposes their limits.
 
+### The board's JESD204 modes
+
+What is said above holds for the board as its image starts it: Rx M=4 L=2, observation M=2 L=2, Tx M=4 L=4. M and
+L of a link are fixed when the FPGA design is synthesised, so another mode is another build of the design and
+another device tree. The device runs 48 combinations of the three links (pyadi-jif lists them, from the rules the
+device's API applies: which M and L each framer and the deframer take, four serializer lanes shared by Rx and
+observation, lane rates between 614.4 and 6144 Mbps and whole multiples of each other). The reference design,
+`hdl_2023_r2`, can be built for eight of them from its make variables alone:
+
+| Link | Built as |
+| --- | --- |
+| Rx | M=4 L=2 (two channels) or M=2 L=1 (one channel) |
+| Observation Rx | M=2 L=2 or M=2 L=1 |
+| Tx | M=4 L=4 (two channels) or M=2 L=2 (one channel) |
+
+`tests/hardware/modes.json` lists the eight, the design's commit, the release of this repository that holds the
+builds, and for each mode the sha256 of its bitstream and device tree. A mode is named by its three links, `rx4l2-orx2l2-tx4l4` for the stock one. The
+other 40 have no build and are not run on the board; the offline tests hold the list against pyadi-jif's and give
+the reason for each.
+
+Three tools make a mode, and each is asked for what it knows:
+
+- **pyadi-jif** says whether the device runs the mode with the profile's rates, and solves the clocks;
+- **pyadi-dt** writes the device tree from the build's hardware description, and refuses when the design in it
+  was built for another mode than the one asked for;
+- **this library** generates the profiles and says which of them fit the mode.
+
+`scripts/hw/build-modes.sh` builds the design for a mode and checks the build (routed timing, errors, a hardware
+description newer than the build's start); `scripts/hw/gen-mode-dt.py` makes the device tree.
+`scripts/hw/hw-run.sh zc706 <out> --modes [id ...]` runs the suite in each mode (workflow `hw-test.yml`, job
+`modes`): it reserves the board once, puts the device trees in a folder of their own beside the SD card's boot
+files, and for each mode loads the bitstream over JTAG and boots the card's kernel with that mode's tree. The
+card's own boot files are not touched, and the folder is removed at the end.
+
+The kernel boots a device tree for another mode than the design's without complaint: the drivers log a mismatch
+for the Tx link, nothing for the receive links, and carry on. So the suite's first test in a mode holds three
+things against each other: the mode the design's system id names, the mode in the device tree that booted, and
+the mode the run is for. The records are kept per mode (`boards.json`, `targets/`), because a mode changes what
+fits: the lane rate of a link is its sample rate times 20 M / L, so the observation link at M=2 L=1 runs at twice
+the rate it has at L=2, and the profiles with a 245.76 MSPS observation rate no longer fit. A link built for M=2
+carries one channel, and the suite sends and compares only the channels the board's own description says the
+links carry.
+
 ### What the board did (2026-12-03)
 
 Kuiper 2023_R2_P1, kernel 6.1.70, HDL `hdl_2023_r2`, AD9371 revision 3 with firmware 5.2.2; links Rx M=4 L=2,
@@ -212,6 +255,103 @@ receive check still passes.
 The survey and three judged runs after it agree to 0.05 dB in the pass band and to 1.5 dB in the stop band,
 where the readings are near the floor; no reading had to be taken twice.
 
+### The board in each mode (2026-12-23)
+
+The design was built for all eight modes (commit `2156ac7e`, Vivado 2023.2). Every build met its routed timing,
+with a worst setup slack between 0.09 and 0.18 ns, and logged no error or critical warning. The bitstreams and
+device trees are assets of the release `hw-modes-2026-12-23-2` of this repository; `modes.json` holds their sha256
+and `scripts/hw/fetch-modes.py` fetches and checks them. (The release `hw-modes-2026-12-23` holds the first
+trees, which the surveys ran on and the judged suite found wanting; see the clock generators below.) The trees were generated with pyadi-jif and pyadi-dt as
+they stand in the two pull requests this work opened (analogdevicesinc/pyadi-jif#323,
+analogdevicesinc/pyadi-dt#153).
+
+Each mode was surveyed and swept as the stock board had been, and its records were made from what the board did
+(`tests/hardware/evidence/survey-zc706-<mode>.json` and `rf-survey-zc706-<mode>.json`). Of the 40 profiles:
+
+| Mode | Tx samples reach the link through | Load cleanly | Refused, and ruled out by the library | Loopback bit-exact: observation / Rx | RF check |
+| --- | --- | --- | --- | --- | --- |
+| `rx4l2-orx2l2-tx4l4` | DAC FIFO | 36 | 4 | 36 / 3 | 5 |
+| `rx4l2-orx2l2-tx2l2` | DMA | 36 | 4 | 12 / 3 | 2 |
+| `rx4l2-orx2l1-tx4l4` | DAC FIFO | 12 | 28 | 12 / 3 | 2 |
+| `rx4l2-orx2l1-tx2l2` | DMA | 12 | 28 | 12 / 3 | 2 |
+| `rx2l1-orx2l2-tx4l4` | DAC FIFO | 36 | 4 | 36 / 3 | 5 |
+| `rx2l1-orx2l2-tx2l2` | DMA | 36 | 4 | 12 / 3 | 2 |
+| `rx2l1-orx2l1-tx4l4` | DAC FIFO | 12 | 28 | 12 / 3 | 2 |
+| `rx2l1-orx2l1-tx2l2` | DMA | 12 | 28 | 12 / 3 | 2 |
+
+In no mode did a profile load that the library rules out, and none was refused that the library lets through.
+The first row is the stock mode built here and started with a generated tree: the suite passed in it with the
+stock board's own records, which it shares.
+
+What the modes showed:
+
+- **A one-lane observation link rules out most profiles.** At M=2 L=1 the lane carries 40 bits per sample, so
+  observation rates of 245.76 and 307.2 MSPS would need 9830.4 and 12288 Mbps. The library rules out the 28
+  profiles that have them, and the board refuses all 28 in the FPGA's link layer ("set lane rate 9830400 kHz
+  failed"). The other twelve load. The tripwire for the device clock rule is refused for its lane rate first in
+  these modes, and is recorded so.
+- **Rx at M=2 L=1 and Tx at M=2 L=2 change nothing about what fits** among these profiles: their lane rates are
+  the two-channel ones. The links carry one channel, and the suite sends, captures and compares that one.
+- **The device tree has to wire the design's DAC FIFO.** The first generated tree named neither the FIFO nor the
+  GPIO that bypasses it. The links came up, every profile loaded and every loopback and RF sweep failed: the
+  FIFO stayed in the Tx path while the driver streamed past it. pyadi-dt now writes both (the pull request
+  above); a load alone would not have shown this.
+- **The design's DAC FIFO does not work when Tx has two lanes.** Its word is then 64 bits, and it replayed one
+  word of a buffer for ever, at every buffer length tried from 512 to 16384 samples. The cause is in the design's
+  source (`library/xilinx/axi_dacfifo/axi_dacfifo_rd.v`): the read side starts once the fill level of its
+  4096-word memory reaches `2 * (AXI_LENGTH + 1) * MEM_RATIO`. With this board's 512-bit memory interface that is
+  2048 for a 128-bit word and 4096 for a 64-bit one, a level a 12-bit count never shows. The trees of the four
+  two-lane Tx modes therefore leave the FIFO out, and the driver bypasses it.
+- **Bypassed, the Tx path is only as fast as the DMA.** One channel at up to 153.6 MSPS (614.4 MB/s) came back
+  bit for bit in every loopback. At 245.76 MSPS (983 MB/s) a buffer came back with gaps of zeros in about half
+  the runs, and at 307.2 MSPS in every run, with the Tx core's underflow flag set. The lanes are not the cause:
+  a four-lane build with its FIFO bypassed by hand loses samples the same way at half the lane rate, and with
+  its FIFO in the path it returned every sample at both rates (60 ramps and 36 suite loopbacks in two builds).
+  So in the two-lane Tx modes the loopback and the RF check are made for the profiles with a Tx rate up to
+  153.6 MSPS, and left out above it with the reason kept (`ad9371_modes.tx_buffer_problem`): what came back
+  would say nothing about the profile. Those profiles' loads are judged as everywhere.
+- **The device tree has to say what feeds the clock generators.** In the design, the three clock generators that
+  make the links' clocks take the AD9528's FPGA reference. The first generated trees gave them a fixed
+  122.88 MHz clock as their input. That holds until a profile is refused for its observation lane rate: the
+  FPGA's link driver has by then moved the reference to 245.76 MHz, and nothing moves it back. From there each
+  generator made twice the clock it was asked for (61.44 MHz asked, 122.88 measured), the Tx link stayed in CGS
+  or ILAS, and every later load of that boot failed, the baseline included. The surveys did not meet this: they
+  load every profile that fits before the first that does not. The judged suite mixes them, and with the first
+  trees it passed in the four modes with a two-lane observation link and failed 17 tests in each of the other
+  four (every load after the first refusal, and the two RF cases). Reading the clocks after each load showed
+  the reference at 122.88 MHz up to the first refusal and at 245.76 MHz after it, in both modes tried. pyadi-dt
+  now names the AD9528's output as the generators' input, as the stock tree does (the pull request above), and
+  the eight trees were generated again; they differ from the first by those three lines, and the bitstreams are
+  the same files.
+
+In a first survey of two modes, four loads logged a framer status on their only try, as loads on the stock board
+sometimes do on their first. The survey now gives a load the second try the suite gives it and logs when it is
+used; in the surveys recorded here no load needed it.
+
+The judged suite then ran in all eight modes in one go, from the workflow (`hw-test.yml` with `what=modes`,
+2026-12-24), on the second trees, and passed in every mode:
+
+| Mode | Passed | Skipped |
+| --- | --- | --- |
+| `rx4l2-orx2l2-tx4l4` | 226 | 43 |
+| `rx4l2-orx2l2-tx2l2` | 199 | 70 |
+| `rx4l2-orx2l1-tx4l4` | 176 | 93 |
+| `rx4l2-orx2l1-tx2l2` | 176 | 93 |
+| `rx2l1-orx2l2-tx4l4` | 226 | 43 |
+| `rx2l1-orx2l2-tx2l2` | 199 | 70 |
+| `rx2l1-orx2l1-tx4l4` | 176 | 93 |
+| `rx2l1-orx2l1-tx2l2` | 176 | 93 |
+
+A test skips where the mode's records hold nothing to judge: a profile that is not written to the board
+because it cannot run there, a loopback or an RF case the mode does not have. Before that run, with the first
+trees, the suite had passed in the four modes with a two-lane observation link and failed in the other four
+(the clock generators above); those four then passed on the second trees, run by hand, with the same counts as
+here.
+
+Twelve loads of the run took their second try, in six of the modes. Each had logged the framer status the stock
+board logs now and then (`framerStatus (0x7E)` ten times, `obsFramerStatus (0x7E)` twice); they were eleven
+different profiles, one of them in two modes.
+
 ### What this does and does not show
 
 A clean load shows that the profile is well-formed, complete and self-consistent as far as the driver, the device's
@@ -233,8 +373,23 @@ It does not show:
 - absolute levels: every figure is relative to the chain's own pass band;
 - anything at another carrier frequency than 3000 MHz.
 
-The board's JESD204 mode is one of many. The fit check's rules were confirmed where this board could confirm them;
-the sniffer rule and the limits of other FPGA transceivers were not.
+The eight modes the reference design builds are eight of the device's 48; the other 40 were not run. In the modes
+that were:
+
+- in the four with a two-lane Tx, nothing sent from a buffer is judged for a profile with a Tx rate above
+  153.6 MSPS: 24 of the 36 profiles that load where the observation link has two lanes. That is a limit of the
+  reference design's Tx data path, not of the profiles;
+- the RF check covers two profiles in six of the modes, five in the other two;
+- a one-channel link carries the device's first channel; its second is not exercised in those modes;
+- every build met timing as the design constrains it, and it constrains the JESD204 clocks for 125 MHz. The
+  profiles with a 307.2 MSPS rate run them at 153.6 MHz. That they work in a build is shown by its run, not by
+  its timing report;
+- once, after a two-channel stream at 307.2 MSPS had been forced through a bypassed FIFO (more than the DMA's
+  bus carries), a four-lane build's FIFO replayed one word in the eight runs that followed. Nothing in the suite
+  does this, a later experiment that left that step out did not see it, and it was not looked into further.
+
+The fit check's rules were confirmed where this board could confirm them; the sniffer rule and the limits of
+other FPGA transceivers were not.
 
 ### Offline tests
 

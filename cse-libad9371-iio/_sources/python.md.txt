@@ -14,7 +14,8 @@ pip install .
 
 That builds the C library and installs it with the package. The CI workflow builds the same wheels for Linux
 (x86-64, glibc and musl), macOS (arm64) and Windows (x64) and keeps them as artifacts of each run
-(`wheels-<os>`); a wheel installs without a compiler:
+(`wheels-<os>`, for three days, while the organisation's artifact storage has room); a wheel installs
+without a compiler:
 
 ```sh
 pip install ad9371_pg-0.1.0-py3-none-<platform>.whl

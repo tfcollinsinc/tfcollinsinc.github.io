@@ -8,8 +8,8 @@
 
     <title>Testing &#8212; libad9371-iio v0.1.0</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="_static/app.umd.js?v=6d6e615b"></script>
     <link rel="icon" href="_static/favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -97,11 +97,13 @@
 <li><a class="reference internal" href="#what-the-output-is-compared-with">What the output is compared with</a></li>
 <li><a class="reference internal" href="#regression-tests-ctest">Regression tests (<code class="docutils literal notranslate"><span class="pre">ctest</span></code>)</a></li>
 <li><a class="reference internal" href="#hardware-tests-tests-hardware">Hardware tests (<code class="docutils literal notranslate"><span class="pre">tests/hardware</span></code>)</a><ul>
+<li><a class="reference internal" href="#the-board-s-jesd204-modes">The board’s JESD204 modes</a></li>
 <li><a class="reference internal" href="#what-the-board-did-2026-12-03">What the board did (2026-12-03)</a></li>
 <li><a class="reference internal" href="#the-response-at-rf-2026-12-12">The response at RF (2026-12-12)</a><ul>
 <li><a class="reference internal" href="#other-people-s-signals">Other people’s signals</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#the-board-in-each-mode-2026-12-23">The board in each mode (2026-12-23)</a></li>
 <li><a class="reference internal" href="#what-this-does-and-does-not-show">What this does and does not show</a></li>
 <li><a class="reference internal" href="#offline-tests">Offline tests</a></li>
 </ul>
@@ -284,6 +286,60 @@ anything; <code class="docutils literal notranslate"><span class="pre">--survey<
 proposes the entries. Where board and library disagree the survey reports a finding instead of an expectation.
 <code class="docutils literal notranslate"><span class="pre">--rf</span></code> does the same for the RF check: it listens for other transmitters with the Tx silent, finds which Tx
 output reaches which receive input and how strongly, sweeps a few profiles and proposes their limits.</p>
+<section id="the-board-s-jesd204-modes">
+<h3>The board’s JESD204 modes<a class="headerlink" href="#the-board-s-jesd204-modes" title="Link to this heading"></a></h3>
+<p>What is said above holds for the board as its image starts it: Rx M=4 L=2, observation M=2 L=2, Tx M=4 L=4. M and
+L of a link are fixed when the FPGA design is synthesised, so another mode is another build of the design and
+another device tree. The device runs 48 combinations of the three links (pyadi-jif lists them, from the rules the
+device’s API applies: which M and L each framer and the deframer take, four serializer lanes shared by Rx and
+observation, lane rates between 614.4 and 6144 Mbps and whole multiples of each other). The reference design,
+<code class="docutils literal notranslate"><span class="pre">hdl_2023_r2</span></code>, can be built for eight of them from its make variables alone:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Link</p></th>
+<th class="head"><p>Built as</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rx</p></td>
+<td><p>M=4 L=2 (two channels) or M=2 L=1 (one channel)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Observation Rx</p></td>
+<td><p>M=2 L=2 or M=2 L=1</p></td>
+</tr>
+<tr class="row-even"><td><p>Tx</p></td>
+<td><p>M=4 L=4 (two channels) or M=2 L=2 (one channel)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tests/hardware/modes.json</span></code> lists the eight, the design’s commit, the release of this repository that holds the
+builds, and for each mode the sha256 of its bitstream and device tree. A mode is named by its three links, <code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l2-tx4l4</span></code> for the stock one. The
+other 40 have no build and are not run on the board; the offline tests hold the list against pyadi-jif’s and give
+the reason for each.</p>
+<p>Three tools make a mode, and each is asked for what it knows:</p>
+<ul class="simple">
+<li><p><strong>pyadi-jif</strong> says whether the device runs the mode with the profile’s rates, and solves the clocks;</p></li>
+<li><p><strong>pyadi-dt</strong> writes the device tree from the build’s hardware description, and refuses when the design in it
+was built for another mode than the one asked for;</p></li>
+<li><p><strong>this library</strong> generates the profiles and says which of them fit the mode.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">scripts/hw/build-modes.sh</span></code> builds the design for a mode and checks the build (routed timing, errors, a hardware
+description newer than the build’s start); <code class="docutils literal notranslate"><span class="pre">scripts/hw/gen-mode-dt.py</span></code> makes the device tree.
+<code class="docutils literal notranslate"><span class="pre">scripts/hw/hw-run.sh</span> <span class="pre">zc706</span> <span class="pre">&lt;out&gt;</span> <span class="pre">--modes</span> <span class="pre">[id</span> <span class="pre">...]</span></code> runs the suite in each mode (workflow <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code>, job
+<code class="docutils literal notranslate"><span class="pre">modes</span></code>): it reserves the board once, puts the device trees in a folder of their own beside the SD card’s boot
+files, and for each mode loads the bitstream over JTAG and boots the card’s kernel with that mode’s tree. The
+card’s own boot files are not touched, and the folder is removed at the end.</p>
+<p>The kernel boots a device tree for another mode than the design’s without complaint: the drivers log a mismatch
+for the Tx link, nothing for the receive links, and carry on. So the suite’s first test in a mode holds three
+things against each other: the mode the design’s system id names, the mode in the device tree that booted, and
+the mode the run is for. The records are kept per mode (<code class="docutils literal notranslate"><span class="pre">boards.json</span></code>, <code class="docutils literal notranslate"><span class="pre">targets/</span></code>), because a mode changes what
+fits: the lane rate of a link is its sample rate times 20 M / L, so the observation link at M=2 L=1 runs at twice
+the rate it has at L=2, and the profiles with a 245.76 MSPS observation rate no longer fit. A link built for M=2
+carries one channel, and the suite sends and compares only the channels the board’s own description says the
+links carry.</p>
+</section>
 <section id="what-the-board-did-2026-12-03">
 <h3>What the board did (2026-12-03)<a class="headerlink" href="#what-the-board-did-2026-12-03" title="Link to this heading"></a></h3>
 <p>Kuiper 2023_R2_P1, kernel 6.1.70, HDL <code class="docutils literal notranslate"><span class="pre">hdl_2023_r2</span></code>, AD9371 revision 3 with firmware 5.2.2; links Rx M=4 L=2,
@@ -498,6 +554,190 @@ receive check still passes.</p>
 where the readings are near the floor; no reading had to be taken twice.</p>
 </section>
 </section>
+<section id="the-board-in-each-mode-2026-12-23">
+<h3>The board in each mode (2026-12-23)<a class="headerlink" href="#the-board-in-each-mode-2026-12-23" title="Link to this heading"></a></h3>
+<p>The design was built for all eight modes (commit <code class="docutils literal notranslate"><span class="pre">2156ac7e</span></code>, Vivado 2023.2). Every build met its routed timing,
+with a worst setup slack between 0.09 and 0.18 ns, and logged no error or critical warning. The bitstreams and
+device trees are assets of the release <code class="docutils literal notranslate"><span class="pre">hw-modes-2026-12-23-2</span></code> of this repository; <code class="docutils literal notranslate"><span class="pre">modes.json</span></code> holds their sha256
+and <code class="docutils literal notranslate"><span class="pre">scripts/hw/fetch-modes.py</span></code> fetches and checks them. (The release <code class="docutils literal notranslate"><span class="pre">hw-modes-2026-12-23</span></code> holds the first
+trees, which the surveys ran on and the judged suite found wanting; see the clock generators below.) The trees were generated with pyadi-jif and pyadi-dt as
+they stand in the two pull requests this work opened (analogdevicesinc/pyadi-jif#323,
+analogdevicesinc/pyadi-dt#153).</p>
+<p>Each mode was surveyed and swept as the stock board had been, and its records were made from what the board did
+(<code class="docutils literal notranslate"><span class="pre">tests/hardware/evidence/survey-zc706-&lt;mode&gt;.json</span></code> and <code class="docutils literal notranslate"><span class="pre">rf-survey-zc706-&lt;mode&gt;.json</span></code>). Of the 40 profiles:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p>Tx samples reach the link through</p></th>
+<th class="head"><p>Load cleanly</p></th>
+<th class="head"><p>Refused, and ruled out by the library</p></th>
+<th class="head"><p>Loopback bit-exact: observation / Rx</p></th>
+<th class="head"><p>RF check</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l2-tx4l4</span></code></p></td>
+<td><p>DAC FIFO</p></td>
+<td><p>36</p></td>
+<td><p>4</p></td>
+<td><p>36 / 3</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l2-tx2l2</span></code></p></td>
+<td><p>DMA</p></td>
+<td><p>36</p></td>
+<td><p>4</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l1-tx4l4</span></code></p></td>
+<td><p>DAC FIFO</p></td>
+<td><p>12</p></td>
+<td><p>28</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l1-tx2l2</span></code></p></td>
+<td><p>DMA</p></td>
+<td><p>12</p></td>
+<td><p>28</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l2-tx4l4</span></code></p></td>
+<td><p>DAC FIFO</p></td>
+<td><p>36</p></td>
+<td><p>4</p></td>
+<td><p>36 / 3</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l2-tx2l2</span></code></p></td>
+<td><p>DMA</p></td>
+<td><p>36</p></td>
+<td><p>4</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l1-tx4l4</span></code></p></td>
+<td><p>DAC FIFO</p></td>
+<td><p>12</p></td>
+<td><p>28</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l1-tx2l2</span></code></p></td>
+<td><p>DMA</p></td>
+<td><p>12</p></td>
+<td><p>28</p></td>
+<td><p>12 / 3</p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In no mode did a profile load that the library rules out, and none was refused that the library lets through.
+The first row is the stock mode built here and started with a generated tree: the suite passed in it with the
+stock board’s own records, which it shares.</p>
+<p>What the modes showed:</p>
+<ul class="simple">
+<li><p><strong>A one-lane observation link rules out most profiles.</strong> At M=2 L=1 the lane carries 40 bits per sample, so
+observation rates of 245.76 and 307.2 MSPS would need 9830.4 and 12288 Mbps. The library rules out the 28
+profiles that have them, and the board refuses all 28 in the FPGA’s link layer (“set lane rate 9830400 kHz
+failed”). The other twelve load. The tripwire for the device clock rule is refused for its lane rate first in
+these modes, and is recorded so.</p></li>
+<li><p><strong>Rx at M=2 L=1 and Tx at M=2 L=2 change nothing about what fits</strong> among these profiles: their lane rates are
+the two-channel ones. The links carry one channel, and the suite sends, captures and compares that one.</p></li>
+<li><p><strong>The device tree has to wire the design’s DAC FIFO.</strong> The first generated tree named neither the FIFO nor the
+GPIO that bypasses it. The links came up, every profile loaded and every loopback and RF sweep failed: the
+FIFO stayed in the Tx path while the driver streamed past it. pyadi-dt now writes both (the pull request
+above); a load alone would not have shown this.</p></li>
+<li><p><strong>The design’s DAC FIFO does not work when Tx has two lanes.</strong> Its word is then 64 bits, and it replayed one
+word of a buffer for ever, at every buffer length tried from 512 to 16384 samples. The cause is in the design’s
+source (<code class="docutils literal notranslate"><span class="pre">library/xilinx/axi_dacfifo/axi_dacfifo_rd.v</span></code>): the read side starts once the fill level of its
+4096-word memory reaches <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">(AXI_LENGTH</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">MEM_RATIO</span></code>. With this board’s 512-bit memory interface that is
+2048 for a 128-bit word and 4096 for a 64-bit one, a level a 12-bit count never shows. The trees of the four
+two-lane Tx modes therefore leave the FIFO out, and the driver bypasses it.</p></li>
+<li><p><strong>Bypassed, the Tx path is only as fast as the DMA.</strong> One channel at up to 153.6 MSPS (614.4 MB/s) came back
+bit for bit in every loopback. At 245.76 MSPS (983 MB/s) a buffer came back with gaps of zeros in about half
+the runs, and at 307.2 MSPS in every run, with the Tx core’s underflow flag set. The lanes are not the cause:
+a four-lane build with its FIFO bypassed by hand loses samples the same way at half the lane rate, and with
+its FIFO in the path it returned every sample at both rates (60 ramps and 36 suite loopbacks in two builds).
+So in the two-lane Tx modes the loopback and the RF check are made for the profiles with a Tx rate up to
+153.6 MSPS, and left out above it with the reason kept (<code class="docutils literal notranslate"><span class="pre">ad9371_modes.tx_buffer_problem</span></code>): what came back
+would say nothing about the profile. Those profiles’ loads are judged as everywhere.</p></li>
+<li><p><strong>The device tree has to say what feeds the clock generators.</strong> In the design, the three clock generators that
+make the links’ clocks take the AD9528’s FPGA reference. The first generated trees gave them a fixed
+122.88 MHz clock as their input. That holds until a profile is refused for its observation lane rate: the
+FPGA’s link driver has by then moved the reference to 245.76 MHz, and nothing moves it back. From there each
+generator made twice the clock it was asked for (61.44 MHz asked, 122.88 measured), the Tx link stayed in CGS
+or ILAS, and every later load of that boot failed, the baseline included. The surveys did not meet this: they
+load every profile that fits before the first that does not. The judged suite mixes them, and with the first
+trees it passed in the four modes with a two-lane observation link and failed 17 tests in each of the other
+four (every load after the first refusal, and the two RF cases). Reading the clocks after each load showed
+the reference at 122.88 MHz up to the first refusal and at 245.76 MHz after it, in both modes tried. pyadi-dt
+now names the AD9528’s output as the generators’ input, as the stock tree does (the pull request above), and
+the eight trees were generated again; they differ from the first by those three lines, and the bitstreams are
+the same files.</p></li>
+</ul>
+<p>In a first survey of two modes, four loads logged a framer status on their only try, as loads on the stock board
+sometimes do on their first. The survey now gives a load the second try the suite gives it and logs when it is
+used; in the surveys recorded here no load needed it.</p>
+<p>The judged suite then ran in all eight modes in one go, from the workflow (<code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code> with <code class="docutils literal notranslate"><span class="pre">what=modes</span></code>,
+2026-12-24), on the second trees, and passed in every mode:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p>Passed</p></th>
+<th class="head"><p>Skipped</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l2-tx4l4</span></code></p></td>
+<td><p>226</p></td>
+<td><p>43</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l2-tx2l2</span></code></p></td>
+<td><p>199</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l1-tx4l4</span></code></p></td>
+<td><p>176</p></td>
+<td><p>93</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx4l2-orx2l1-tx2l2</span></code></p></td>
+<td><p>176</p></td>
+<td><p>93</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l2-tx4l4</span></code></p></td>
+<td><p>226</p></td>
+<td><p>43</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l2-tx2l2</span></code></p></td>
+<td><p>199</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l1-tx4l4</span></code></p></td>
+<td><p>176</p></td>
+<td><p>93</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx2l1-orx2l1-tx2l2</span></code></p></td>
+<td><p>176</p></td>
+<td><p>93</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A test skips where the mode’s records hold nothing to judge: a profile that is not written to the board
+because it cannot run there, a loopback or an RF case the mode does not have. Before that run, with the first
+trees, the suite had passed in the four modes with a two-lane observation link and failed in the other four
+(the clock generators above); those four then passed on the second trees, run by hand, with the same counts as
+here.</p>
+<p>Twelve loads of the run took their second try, in six of the modes. Each had logged the framer status the stock
+board logs now and then (<code class="docutils literal notranslate"><span class="pre">framerStatus</span> <span class="pre">(0x7E)</span></code> ten times, <code class="docutils literal notranslate"><span class="pre">obsFramerStatus</span> <span class="pre">(0x7E)</span></code> twice); they were eleven
+different profiles, one of them in two modes.</p>
+</section>
 <section id="what-this-does-and-does-not-show">
 <h3>What this does and does not show<a class="headerlink" href="#what-this-does-and-does-not-show" title="Link to this heading"></a></h3>
 <p>A clean load shows that the profile is well-formed, complete and self-consistent as far as the driver, the device’s
@@ -517,8 +757,23 @@ to be seen here. Noise, linearity and spurious performance are not measured;</p>
 <li><p>absolute levels: every figure is relative to the chain’s own pass band;</p></li>
 <li><p>anything at another carrier frequency than 3000 MHz.</p></li>
 </ul>
-<p>The board’s JESD204 mode is one of many. The fit check’s rules were confirmed where this board could confirm them;
-the sniffer rule and the limits of other FPGA transceivers were not.</p>
+<p>The eight modes the reference design builds are eight of the device’s 48; the other 40 were not run. In the modes
+that were:</p>
+<ul class="simple">
+<li><p>in the four with a two-lane Tx, nothing sent from a buffer is judged for a profile with a Tx rate above
+153.6 MSPS: 24 of the 36 profiles that load where the observation link has two lanes. That is a limit of the
+reference design’s Tx data path, not of the profiles;</p></li>
+<li><p>the RF check covers two profiles in six of the modes, five in the other two;</p></li>
+<li><p>a one-channel link carries the device’s first channel; its second is not exercised in those modes;</p></li>
+<li><p>every build met timing as the design constrains it, and it constrains the JESD204 clocks for 125 MHz. The
+profiles with a 307.2 MSPS rate run them at 153.6 MHz. That they work in a build is shown by its run, not by
+its timing report;</p></li>
+<li><p>once, after a two-channel stream at 307.2 MSPS had been forced through a bypassed FIFO (more than the DMA’s
+bus carries), a four-lane build’s FIFO replayed one word in the eight runs that followed. Nothing in the suite
+does this, a later experiment that left that step out did not see it, and it was not looked into further.</p></li>
+</ul>
+<p>The fit check’s rules were confirmed where this board could confirm them; the sniffer rule and the limits of
+other FPGA transceivers were not.</p>
 </section>
 <section id="offline-tests">
 <h3>Offline tests<a class="headerlink" href="#offline-tests" title="Link to this heading"></a></h3>

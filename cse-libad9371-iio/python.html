@@ -8,8 +8,8 @@
 
     <title>Python Bindings &#8212; libad9371-iio v0.1.0</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="_static/app.umd.js?v=6d6e615b"></script>
     <link rel="icon" href="_static/favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -305,7 +305,8 @@ serves every Python from 3.9 on.</p>
 </div>
 <p>That builds the C library and installs it with the package. The CI workflow builds the same wheels for Linux
 (x86-64, glibc and musl), macOS (arm64) and Windows (x64) and keeps them as artifacts of each run
-(<code class="docutils literal notranslate"><span class="pre">wheels-&lt;os&gt;</span></code>); a wheel installs without a compiler:</p>
+(<code class="docutils literal notranslate"><span class="pre">wheels-&lt;os&gt;</span></code>, for three days, while the organisation’s artifact storage has room); a wheel installs
+without a compiler:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>ad9371_pg-0.1.0-py3-none-&lt;platform&gt;.whl
 </pre></div>
 </div>
